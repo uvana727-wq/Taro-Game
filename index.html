@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Таро-игры: интуиция и значения</title>
+<meta name="claude:search" content="Две игры на русском с картами Таро. В первой нужно угадать по интуиции, где среди рубашек спряталась названная карта. Во второй нужно выбрать верное значение показанной карты из четырёх вариантов. Тёмно-зелёный стол, бумажные карты, счёт и серии. Похоже на игру в напёрстки и викторину.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#fbe8ed;--fg:#4a2f36;--muted:#8a6a72;--face:#ffffff;--ink:#3b2a2e;
+  --back:#f3c6d1;--back2:#e6a9b9;--brass:#a6791f;--line:#efcdd5;--ok:#2f7a4a;--bad:#a2432f;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:light;
+  --bg:#fbe8ed;--fg:#4a2f36;--muted:#8a6a72;--line:#efcdd5;--back:#f3c6d1;--back2:#e6a9b9;--brass:#a6791f;--ok:#2f7a4a;--bad:#a2432f}
+}
+:root[data-theme="dark"]{color-scheme:light;
+  --bg:#fbe8ed;--fg:#4a2f36;--muted:#8a6a72;--line:#efcdd5;--back:#f3c6d1;--back2:#e6a9b9;--brass:#a6791f;--ok:#2f7a4a;--bad:#a2432f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;line-height:1.4;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:2.1rem;margin:4px 0 4px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.menu button{display:block;width:100%;text-align:left;padding:16px;margin-bottom:12px;border:1.5px solid var(--brass);border-radius:6px;background:var(--fg);color:#fff}
+.menu b{display:block;font-size:1.35rem;color:#f0d28a}
+.menu span{color:#f1d5dd}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.back{background:none;border:0;padding:6px 0;color:var(--muted)}
+.stat{color:var(--muted);font-size:.95rem}
+.go{display:block;width:100%;font-weight:700;font-size:1.1rem;padding:12px;border:0;border-radius:4px;background:var(--fg);color:var(--bg);margin-top:14px}
+.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--brass)}
+.lead{text-align:center;font-size:1.25rem;margin:8px 0 4px;font-weight:600}
+.msg{text-align:center;min-height:1.5em;margin:10px 0 0;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.table{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin:18px 0 6px;perspective:900px}
+.slot{width:28%;max-width:124px}
+.slot.big{width:46%;max-width:190px}
+.card{display:block;width:100%;aspect-ratio:2/3.4;padding:0;border:0;background:none;position:relative}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s}
+.card.open .in{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;overflow:hidden}
+.bk{background:var(--back);border:2px solid var(--brass);
+  background-image:repeating-linear-gradient(45deg,transparent 0 9px,var(--back2) 9px 10px),repeating-linear-gradient(-45deg,transparent 0 9px,var(--back2) 9px 10px)}
+.bk::after{content:"";position:absolute;inset:10px;border:1px solid var(--brass)}
+.fc{transform:rotateY(180deg);background:var(--face);color:var(--ink);border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px;text-align:center}
+.num{font-weight:700;font-size:1rem}
+.gl{font-size:2.6rem;line-height:1;color:var(--brass)}
+.cups{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:2px;width:100%;color:var(--brass);padding:0 4px}
+.cups svg{height:auto;fill:currentColor}
+.big .gl{font-size:3.6rem}
+.nm{font-weight:700;font-size:.95rem;line-height:1.1}
+.big .nm{font-size:1.2rem}
+.card.hit .side{box-shadow:0 0 0 3px var(--ok)}
+.card.miss .side{box-shadow:0 0 0 3px var(--bad)}
+.shake .card{animation:sh .25s infinite alternate}
+.shake .slot:nth-child(even) .card{animation-direction:alternate-reverse}
+@keyframes sh{from{transform:translateY(-4px) rotate(-3deg)}to{transform:translateY(4px) rotate(3deg)}}
+.opts button{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:10px;border:1.5px solid var(--line);border-radius:6px;background:transparent}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.big-score{font-size:3rem;font-weight:700;text-align:center;margin:20px 0 0}
+.center{text-align:center}
+.intro{position:relative;min-height:calc(100vh - 90px);display:flex;flex-direction:column;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 34%,rgba(255,255,255,.85),transparent 62%)}
+.intro h1{font-size:3.2rem;margin:10px 0 6px;letter-spacing:.02em}
+.intro .sub{margin:0 auto 26px;max-width:21em}
+.fan{display:flex;justify-content:center;perspective:900px;margin:10px 0 30px}
+.fan .slot{width:30%;max-width:118px;margin:0 -12px}
+.fan .l{transform:rotate(-11deg) translateY(10px)}
+.fan .r{transform:rotate(11deg) translateY(10px)}
+.fan .c{z-index:1;transform:translateY(-8px) scale(1.08)}
+.st{position:absolute;color:var(--brass);font-size:1.2rem}
+.s1{top:9%;left:12%}.s2{top:17%;right:10%}.s3{top:56%;left:6%}.s4{top:60%;right:8%}
+@keyframes dropIn{from{opacity:0;transform:translateY(-140px) scale(1.08)}to{opacity:1;transform:translateY(-8px) scale(1.08)}}
+@keyframes fanL{from{transform:translateX(calc(100% - 24px)) rotate(0) translateY(-8px) scale(1.08)}to{transform:rotate(-11deg) translateY(10px)}}
+@keyframes fanR{from{transform:translateX(calc(-100% + 24px)) rotate(0) translateY(-8px) scale(1.08)}to{transform:rotate(11deg) translateY(10px)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.fan .c{animation:dropIn .6s cubic-bezier(.2,.8,.2,1) both}
+.fan .l{animation:fanL .8s .55s cubic-bezier(.2,.8,.2,1) both}
+.fan .r{animation:fanR .8s .55s cubic-bezier(.2,.8,.2,1) both}
+.intro h1{animation:rise .7s 1.5s both}
+.intro .sub{animation:rise .7s 1.7s both}
+.intro .go{animation:rise .7s 1.9s both}
+.st{animation:fade 1.2s 1.6s both}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{padding:6px 12px;border:1.5px solid var(--brass);border-radius:999px;background:transparent}
+.chip[aria-pressed="true"]{background:var(--brass);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.grid .slot{width:100%;max-width:none}
+.book .in{transition:none}
+.dt{text-align:center;font-size:1.8rem;margin:6px 0 4px}
+.mean{text-align:center;font-size:1.25rem;margin:0 0 6px}
+.long{font-size:1.15rem;line-height:1.5;margin:4px 0 10px}
+.navrow{display:flex;gap:10px}.navrow .go{flex:1}
+.sec{font-size:1.1rem;color:var(--muted);margin:0 0 10px;font-weight:600;letter-spacing:.02em}
+.sep{border:0;border-top:1px solid var(--line);margin:22px 0 18px}
+.menu button.study{background:var(--face);color:var(--fg);border-left:6px solid var(--brass);margin-bottom:0;animation-delay:.46s}
+.menu button.study b{color:var(--fg)}
+.menu button.study span{color:var(--muted)}
+.inp{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--brass);border-radius:6px;background:var(--face);color:var(--fg);margin-bottom:10px}
+.score{display:flex;gap:10px;margin-bottom:6px}
+.pl{flex:1;min-width:0;text-align:center;padding:8px;border:1.5px solid var(--line);border-radius:6px;opacity:.6}
+.pl.on{opacity:1;border-color:var(--brass);background:var(--face)}
+.pl b{display:block;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl span{font-size:1.6rem;font-weight:700}
+.story{font-size:1.2rem;margin:6px 0 14px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;perspective:900px}
+.trio .slot{width:100%;max-width:none}
+.pos{font-size:.95rem;color:var(--muted);text-align:center;margin-bottom:6px}
+.hintbox{text-align:center;color:var(--muted);min-height:2.6em;margin:10px 0 4px}
+.why{background:var(--face);border-left:4px solid var(--brass);padding:10px 12px;margin:12px 0 0;border-radius:4px}
+.note{color:var(--muted);font-size:.9rem;text-align:center;margin-top:22px}
+.dayp h3{font-size:1rem;color:var(--brass);margin:16px 0 2px;text-transform:uppercase;letter-spacing:.05em}
+.dayp p{margin:0;font-size:1.15rem;line-height:1.45}
+@keyframes outL{to{transform:translate(-130%,-50px) rotate(-38deg);opacity:0}}
+@keyframes outR{to{transform:translate(130%,-50px) rotate(38deg);opacity:0}}
+@keyframes outC{to{transform:translateY(-170px) scale(1.25);opacity:0}}
+@keyframes out{to{opacity:0;transform:translateY(-10px)}}
+.intro.leave .fan .l{animation:outL .6s cubic-bezier(.5,0,.8,.4) both}
+.intro.leave .fan .r{animation:outR .6s cubic-bezier(.5,0,.8,.4) both}
+.intro.leave .fan .c{animation:outC .6s cubic-bezier(.5,0,.8,.4) both}
+.intro.leave h1,.intro.leave .sub,.intro.leave .go,.intro.leave .st{animation:out .4s both}
+#app>h1{animation:rise .6s both}
+#app>.sub{animation:rise .6s .1s both}
+.menu button{animation:rise .6s .22s both}
+.menu button+button{animation-delay:.34s}
+@media (prefers-reduced-motion:reduce){.in{transition:none}.shake .card{animation:none}.fan .slot,.intro h1,.intro .sub,.intro .go,.st,#app>h1,#app>.sub,.menu button{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(function(){
+var C=[
+["0","Шут","☼","Новое начало, лёгкость, шаг в неизвестность."],
+["I","Маг","✶","Воля и умение: у вас есть всё, чтобы начать."],
+["II","Верховная Жрица","☽","Интуиция, скрытое знание, пауза и наблюдение."],
+["III","Императрица","♀","Забота, изобилие, творчество."],
+["IV","Император","♄","Порядок, опора, ответственность."],
+["V","Иерофант","♃","Традиции, наставник, проверенный путь."],
+["VI","Влюблённые","♡","Выбор по сердцу, гармония, союз."],
+["VII","Колесница","♂","Победа через волю и движение вперёд."],
+["VIII","Сила","∞","Мягкая сила, терпение, уверенность в себе."],
+["IX","Отшельник","✧","Уединение, поиск смысла, внутренний свет."],
+["X","Колесо Фортуны","☸","Перемены, удача, поворот судьбы."],
+["XI","Справедливость","⚖","Честность, справедливое решение, ответ за поступки."],
+["XII","Повешенный","☿","Пауза, новый взгляд, осознанная жертва."],
+["XIII","Смерть","☠","Завершение и трансформация: место освобождается для нового."],
+["XIV","Умеренность","≈","Терпение, золотая середина, мягкое сочетание противоположностей."],
+["XV","Дьявол","♅","Соблазны и привычки, которые держат крепче, чем кажется."],
+["XVI","Башня","♆","Внезапный слом старого, откровение."],
+["XVII","Звезда","★","Надежда, исцеление, вера в будущее."],
+["XVIII","Луна","☾","Тревога, иллюзии, неясность: не спешите с выводами."],
+["XIX","Солнце","☉","Радость, успех, ясность."],
+["XX","Суд","♪","Пробуждение, подведение итогов, зов к новому."],
+["XXI","Мир","◯","Целостность, достижение цели, всё сложилось."]
+];
+var S=[
+["Жезлов","WAND",["Искра идеи, прилив энергии, старт проекта.","Выбор пути, планы на будущее, взгляд за горизонт.","Ожидание результатов, расширение, корабли возвращаются.","Праздник, дом, радость завершённого этапа.","Соперничество, мелкие споры, борьба мнений.","Победа, признание, триумфальное возвращение.","Оборона своей позиции, стойкость под натиском.","Быстрые события, новости, всё приходит в движение.","Усталость после долгой борьбы, последний рывок.","Непосильная ноша, перегруз обязанностями.","Любопытство, вдохновляющая весть, первый энтузиазм.","Порыв, страсть к приключениям, горячая спешка.","Обаяние, уверенность, тепло и лидерство.","Лидер-визионер, смелое решение, умение вдохновлять других."]],
+["Кубков","CUP",["Новая любовь, открытое сердце, эмоциональный подъём.","Взаимность, союз двоих, душевная близость.","Дружеский праздник, радость общения.","Скука и апатия, пропущенное предложение судьбы.","Сожаление о потерянном, горечь, взгляд на то, что осталось.","Ностальгия, детские воспоминания, добрый подарок.","Много соблазнов и иллюзий, трудно выбрать.","Уход от привычного ради поиска большего.","Исполнение желания, удовлетворение, достаток.","Семейное счастье, гармония в доме.","Нежное послание, творческое вдохновение, чуткость.","Романтическое предложение, мечтатель.","Сочувствие, глубокая интуиция, душевная забота.","Эмоциональная зрелость, мудрое сострадание."]],
+["Мечей","SWORD",["Ясность мысли, прорыв, правда выходит наружу.","Тупик и сомнения, нежелание видеть, выбор откладывается.","Сердечная боль, разрыв, горькая правда.","Отдых, восстановление сил, тишина.","Победа ценой отношений, унизительный итог.","Переход к спокойным водам, уход от трудностей.","Хитрость, обходной путь, действие тайком.","Чувство ловушки, самоограничение, страх шагнуть.","Бессонница, тревожные мысли, ночные страхи.","Болезненный конец, дно, после которого рассвет.","Острый ум, любопытство, жажда новостей.","Стремительные идеи, резкость, напор без оглядки.","Прямота, независимость, холодная ясность.","Логика и справедливость, авторитет разума."]],
+["Пентаклей","COIN",["Новая возможность в делах, семя достатка.","Жонглирование делами и деньгами, гибкость.","Командная работа, мастерство, признание качества.","Накопительство, удержание контроля, страх потерь.","Нужда, холод, чувство брошенности, помощь рядом.","Щедрость, взаимная помощь, честный обмен.","Терпеливое ожидание урожая, оценка вложений.","Упорный труд, оттачивание ремесла.","Достаток своими силами, независимость, плоды трудов.","Семейное наследие, долгосрочное благополучие.","Желание учиться, практичная идея, новый навык.","Надёжность, медленный, но верный прогресс.","Практичная забота, уют, щедрая хозяйка.","Финансовая устойчивость, успех, надёжный покровитель."]]
+];
+var R=["Т","2","3","4","5","6","7","8","9","10","П","Р","Д","К"];
+var RN=["Туз","Двойка","Тройка","Четвёрка","Пятёрка","Шестёрка","Семёрка","Восьмёрка","Девятка","Десятка","Паж","Рыцарь","Королева","Король"];
+var D=C.slice();
+S.forEach(function(s){s[2].forEach(function(m,i){D.push([R[i],RN[i]+" "+s[0],s[1],m])})});
+function dids(){return shuf(D.map(function(_,i){return i}))}
+var app=document.getElementById("app");
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function ids(){return shuf(C.map(function(_,i){return i}))}
+function face(d){if(SV[d[2]])return cupFace(d);return '<div class="side fc"><span class="num">'+d[0]+'</span><span class="gl">'+d[2]+'\uFE0E</span><span class="nm">'+d[1]+'</span></div>'}
+var FG={"П":'<path d="M13 12c1-7 13-7 14 0zM13 21h14l3 17H10zM13 38h5v12h-5zM22 38h5v12h-5z"/>',"Р":'<path d="M14 13a6 6 0 0 1 12 0v5H14zM20 7c0-3 4-4 6-3-3 0-4 1-5 3zM9 22h22v4H9zM12 26h16l-2 14H14zM14 40h5v10h-5zM21 40h5v10h-5zM5 18h2v26H5zM3 28h6v2H3z"/>',"Д":'<path d="M14 10l1-6 3 3 2-4 2 4 3-3 1 6zM14 20h12l2 4H12zM20 22L8 50h24z"/>',"К":'<path d="M13 10l1-7 3 4 3-5 3 5 3-4 1 7zM15 15h10c0 6-3 8-5 8s-5-2-5-8zM10 22h20l4 28H6zM5 8h2v38H5zM6 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/>'};
+function courtFace(d){return '<div class="side fc"><span class="num">'+d[0]+'</span><div class="cups"><svg viewBox="0 0 40 52" style="width:72%" aria-hidden="true"><circle cx="20" cy="14" r="5.5"/>'+FG[d[0]]+'<g transform="translate(28,2) scale(.45)">'+SV[d[2]]+'</g></svg></div><span class="nm">'+d[1]+'</span></div>'}
+var SV={CUP:'<path d="M4 3h16c0 7-3 11-8 12-5-1-8-5-8-12zM11 15h2v11h-2zM7 26h10v2H7z"/>',WAND:'<path d="M11 2h2v26h-2zM12 8c-4 0-6-2-7-5 4 0 6 2 7 5zM12 14c4 0 6-2 7-5-4 0-6 2-7 5zM12 20c-4 0-6-2-7-5 4 0 6 2 7 5z"/>',SWORD:'<path d="M12 1l3 5v13H9V6zM6 19h12v2.5H6zM11 21.5h2V27h-2zM12 26.6a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 1 0 0-3.4z"/>',COIN:'<path fill-rule="evenodd" d="M12 5a10 10 0 1 0 0 20a10 10 0 1 0 0-20zm0 2a8 8 0 1 1 0 16a8 8 0 1 1 0-16zM12 9l3.53 10.85L6.3 13.15h11.4L8.47 19.85z"/>'};
+function cupFace(d){if("ПРДК".indexOf(d[0])>-1)return courtFace(d);var n=d[0]=="Т"?1:(+d[0]||1);var w=n==1?56:n<=2?44:n==4?36:n<=6?30:22;var s="";for(var i=0;i<n;i++)s+='<svg viewBox="0 0 24 30" style="width:'+w+'%" aria-hidden="true">'+SV[d[2]]+'</svg>';return '<div class="side fc"><span class="num">'+d[0]+'</span><div class="cups">'+s+'</div><span class="nm">'+d[1]+'</span></div>'}
+function card(d,tag,attrs,cls){return '<div class="slot '+(cls||'')+'"><'+tag+' class="card" '+(attrs||'')+'><div class="in"><div class="side bk"></div>'+face(d)+'</div></'+tag+'></div>'}
+function later(el,ms){setTimeout(function(){if(el)el.classList.add("open")},ms||60)}
+function top(stat){return '<div class="top"><button class="back" id="home">‹ В меню</button><span class="stat">'+(stat||"")+'</span></div>'}
+
+function intro(){
+ var d=C[Math.floor(Math.random()*C.length)];
+ app.innerHTML='<div class="intro"><span class="st s1">✦</span><span class="st s2">✧</span><span class="st s3">✧</span><span class="st s4">✦</span>'
+  +'<div class="fan">'+card(C[19],"div","","l")+card(d,"div","","c")+card(C[17],"div","","r")+'</div>'
+  +'<h1>Таро-игры</h1><p class="sub">Угадайте карту по чутью и узнайте, что она значит.</p>'
+  +'<button class="go" id="enter">Войти</button></div>';
+ later(app.querySelector(".c .card"),1500);
+ document.getElementById("enter").onclick=function(e){e.currentTarget.disabled=true;app.querySelector(".intro").classList.add("leave");setTimeout(menu,700)};
+}
+function menu(){
+  app.innerHTML='<h1>Таро-игры</h1><p class="sub">Первая игра на 22 старших арканах, вторая на всех 78 картах.</p><h2 class="sec">Сегодня</h2><div class="menu"><button id="f" class="study"><b>Карта дня</b><span>Ваша карта на сегодня и её подробное толкование.</span></button></div><hr class="sep"><h2 class="sec">Игры</h2><div class="menu">'
+   +'<button id="a"><b>Где карта?</b><span>Вам назовут карту и перемешают колоду. Найдите её по чутью.</span></button>'
+   +'<button id="b"><b>Что она значит?</b><span>Видите карту из полной колоды в 78 карт и выбираете её значение из четырёх.</span></button>'
+   +'<button id="d"><b>Битва карт</b><span>Игра на двоих на одном экране: отвечайте по очереди.</span></button>'
+   +'<button id="e"><b>Таро-детектив</b><span>Три карты и история гостя: угадайте, какой вопрос он задал.</span></button>'
+   +'</div><hr class="sep"><h2 class="sec">Учебник</h2><div class="menu"><button id="c" class="study"><b>Все 78 карт</b><span>Описания и значения: читайте и учите перед игрой.</span></button></div><p class="note">Для размышления и развлечения, а не для прогнозов.</p>';
+  document.getElementById("a").onclick=function(){G1.start()};
+  document.getElementById("b").onclick=function(){G2.start()};
+  document.getElementById("c").onclick=function(){BK.f="all";BK.y=0;BK.list()};
+  document.getElementById("d").onclick=function(){Duel.setup()};
+  document.getElementById("e").onclick=function(){Det.start()};
+  document.getElementById("f").onclick=function(){Day.show()};
+}
+function wireHome(){document.getElementById("home").onclick=menu}
+
+var G1={n:3,hits:0,rounds:0,streak:0,best:0,
+ start:function(){this.n=3;this.hits=0;this.rounds=0;this.streak=0;this.best=0;this.show()},
+ stat:function(){return 'Верно '+this.hits+' из '+this.rounds+' · серия '+this.streak+' · рекорд '+recGet('g1')},
+ show:function(){
+  var g=this;g.target=Math.floor(Math.random()*C.length);
+  app.innerHTML=top(g.stat())+'<p class="lead">Запомните эту карту</p><div class="table">'+card(C[g.target],"div","","big")+'</div>'
+   +'<button class="go" id="shuf">Перемешать колоду</button>';
+  wireHome();later(app.querySelector(".card"));
+  document.getElementById("shuf").onclick=function(){g.pick()};
+ },
+ pick:function(){
+  var g=this,n=g.n,o=ids().filter(function(i){return i!=g.target}).slice(0,n-1);
+  o.push(g.target);g.row=shuf(o);g.lock=true;
+  var h=g.row.map(function(id,i){return card(C[id],"button",'data-i="'+i+'" aria-label="Карта '+(i+1)+'"')}).join("");
+  app.innerHTML=top(g.stat())+'<p class="lead">Где «'+C[g.target][1]+'»?</p><div class="table shake" id="t">'+h+'</div>'
+   +'<p class="msg" id="msg">Тасуем…</p><div id="nx"></div>';
+  wireHome();
+  setTimeout(function(){document.getElementById("t").classList.remove("shake");g.lock=false;document.getElementById("msg").textContent="Доверьтесь чутью и коснитесь карты."},1100);
+  document.getElementById("t").onclick=function(e){
+   var b=e.target.closest(".card[data-i]");if(!b||g.lock)return;g.lock=true;
+   var i=+b.dataset.i,ok=g.row[i]==g.target;
+   b.classList.add("open",ok?"hit":"miss");
+   if(!ok){var tb=document.querySelector('.card[data-i="'+g.row.indexOf(g.target)+'"]');setTimeout(function(){tb.classList.add("open","hit")},700)}
+   g.rounds++;
+   if(ok){g.hits++;g.streak++;if(g.streak>g.best)g.best=g.streak;recSet('g1',g.streak);g.n=Math.min(6,g.n+1)}else{g.streak=0;g.n=3}
+   var m=document.getElementById("msg");m.className="msg "+(ok?"ok":"bad");
+   m.textContent=ok?"Есть! Интуиция сработала.":"Мимо. Карта была вот здесь.";
+   document.getElementById("nx").innerHTML='<button class="go" id="nxt">Ещё раунд</button>';
+   document.getElementById("nxt").onclick=function(){g.show()};
+   app.querySelector(".stat").textContent=g.stat();
+  };
+ }};
+
+var T=[
+'Человек стоит на краю обрыва и делает шаг, не оглядываясь на последствия. Это день чистого листа: можно начать с нуля, довериться судьбе и позволить себе быть неопытным.',
+'Всё необходимое уже лежит на столе, остаётся взять это в руки. Идея становится делом, когда есть ясная цель, уверенность и умение сосредоточиться.',
+'Время тишины и прислушивания к себе. Ответ не лежит на поверхности: он приходит как смутное чувство, сон или предчувствие, и торопить его не нужно.',
+'Плодородная пора, когда всё вокруг растёт: отношения, дело, творчество. Карта зовёт заботиться о близких и о себе и принимать радость жизни без чувства вины.',
+'День твёрдых правил и ясной структуры. Человек берёт ответственность на себя, выстраивает порядок и защищает то, что построил, опираясь на волю и здравый смысл.',
+'Человек обращается к проверенным знаниям, наставнику или семейным традициям. Это путь по готовым правилам, где важны обучение, обряды и чувство причастности к общему.',
+'Главный смысл карты в выборе, который делается сердцем, а не расчётом. Это союз людей, честность друг с другом и согласие между тем, что человек чувствует и делает.',
+'Человек несётся вперёд и управляет двумя противоположными силами, не давая им разорвать себя. Победа приходит через дисциплину, целеустремлённость и ясное направление.',
+'Не сила кулака, а спокойная уверенность: лев смиряется от мягкого прикосновения. Карта о терпении, самообладании и умении договориться со своими страхами и порывами.',
+'День одиночества и заточения в собственных мыслях. Человек один и сам закрылся от всех, чтобы разобраться в себе. С фонарём в руке он ищет ответ внутри, а не в толпе.',
+'Жизнь поворачивается: то, что было внизу, поднимается, и наоборот. Карта напоминает о цикличности событий и о том, что удача и неудача приходят и уходят, как времена года.',
+'Каждое действие имеет последствия, и сейчас они взвешиваются на весах. Карта требует честности перед собой и другими, трезвого взгляда на факты и справедливого решения.',
+'Человек добровольно замирает вверх ногами и смотрит на мир иначе. Это вынужденная или осознанная пауза, отказ от привычного ради нового понимания и внутреннего покоя.',
+'Не буквальный конец, а закрытие целой главы жизни. Старое должно уйти: работа, привычка, отношения. Боль утраты неизбежна, но на освободившемся месте начинается новое.',
+'Ангел переливает воду из одной чаши в другую, смешивая несмешиваемое. Карта о терпеливом поиске меры, мягком сочетании противоположностей и неспешном исцелении.',
+'Двое прикованы цепями, но цепи надеты свободно. Карта показывает привязанности, зависимости и страсти, от которых человек не спешит освободиться, хотя может снять их сам.',
+'Молния разрушает то, что казалось незыблемым. Внезапный кризис срывает иллюзии и обнажает правду. Это больно, но после обрушения появляется место для честной постройки.',
+'Тихая ночь после бури, когда возвращаются силы. Человек выливает воду на землю и в реку, делясь собой без остатка. Карта несёт надежду, исцеление и веру в хороший исход.',
+'Ночное время, когда всё кажется не таким, как есть. Страхи и сны переплетаются с реальностью, и ясных ответов пока нет. Карта советует не спешить и доверять внутреннему чутью.',
+'Ясный день, когда всё становится понятным и радостным. Ребёнок на коне смеётся под солнцем. Карта обещает успех, здоровье, открытость и простое счастье без скрытых условий.',
+'Звучит труба, и люди поднимаются из гробов. Это момент пробуждения и честных итогов: человек принимает прошлое, прощает себя и откликается на зов к новой жизни.',
+'Танцующая фигура в венке: цикл закончен, все части сложились в целое. Карта говорит о достигнутой цели, внутренней завершённости и готовности к следующему путешествию.',
+'Из облака появляется рука с живым жезлом: это чистая энергия начала. Приходит вдохновение, идея или желание действовать. Главное: не упустить этот первый импульс.',
+'Человек стоит на стене замка с глобусом в руке и смотрит вдаль. Он уже многого добился, но думает о большем. Время планировать и решать, куда двигаться дальше.',
+'Человек наблюдает, как его корабли уходят в море. Он сделал первый шаг и теперь ждёт результатов. Карта о расширении дел, дальних планах и терпеливом ожидании.',
+'Гирлянды, праздничная арка и радующиеся люди. Закончился важный этап, и можно отметить его с близкими. Это карта дома, свадеб, стабильности и общей радости.',
+'Пятеро машут жезлами и спорят, никто не побеждает. Это мелкие столкновения, конкуренция, шум и несогласие. Опасности нет, но энергия уходит на борьбу вместо дела.',
+'Победитель в лавровом венке едет на коне, а толпа ему рукоплещет. Успех заслужен трудом и признан людьми. Карта о гордости, победе и заслуженной награде.',
+'Человек на холме отбивается от шести жезлов снизу. Он занял выгодную позицию и защищает её. Карта о стойкости, храбрости и умении не отступать под давлением.',
+'Восемь жезлов летят в воздухе, не касаясь земли. События ускоряются, приходят вести, всё приходит в движение. Время быстро действовать, пока всё складывается.',
+'Раненый человек стоит на страже у ряда жезлов. Он устал от долгой борьбы, но не сдаётся. Карта о выносливости, осторожности и последнем усилии перед концом пути.',
+'Человек несёт охапку из десяти жезлов, сгибаясь под тяжестью. Он взял на себя слишком много. Карта о перегрузе, лишних обязанностях и желании всё тянуть в одиночку.',
+'Юноша в пустыне рассматривает жезл, словно новое открытие. Это вдохновлённый начинающий, полный любопытства. Карта приносит хорошую новость и жажду исследовать.',
+'Рыцарь мчится на вздыбленном коне, не жалея себя. Он полон страсти и жажды приключений. Карта о смелом порыве и быстрых действиях, которые не всегда продуманы.',
+'Королева сидит на троне с подсолнухом и чёрной кошкой. Она тепла, уверена в себе и привлекательна. Карта о человеке, который освещает всё вокруг и вдохновляет других.',
+'Король-созидатель держит жезл, из которого прорастает зелень. Он видит большую цель и умеет увлечь людей. Карта о смелом лидерстве и решениях, которые меняют жизнь.',
+'Из облака появляется рука с чашей, переполненной водой. Это дар чувств: новая любовь, дружба, творческий подъём. Карта открывает сердце и говорит, что пора принимать.',
+'Двое обмениваются кубками, глядя друг на друга. Это встреча равных, взаимность и доверие. Карта о любви, дружбе или деловом союзе, где каждый даёт и получает.',
+'Три женщины танцуют с поднятыми кубками. Они празднуют вместе, и радость общая. Карта о дружеской поддержке, застолье и приятном обществе близких людей.',
+'Человек сидит под деревом, скрестив руки, и не замечает кубок, который протягивает рука из облака. Он погружён в скуку и апатию. Карта о пропущенной возможности.',
+'Человек в чёрном плаще смотрит на три пролитых кубка, не замечая двух уцелевших. Он скорбит о потерянном. Карта о горечи, но и о том, что ещё есть, ради чего жить.',
+'Дети в саду обмениваются кубками с цветами. Это мягкая ностальгия, воспоминания о детстве и добрый подарок из прошлого. Карта о невинности и тёплых встречах.',
+'Человек видит облако с семью кубками: в них сокровища, змея, замок. Соблазнов много, но многие из них иллюзии. Карта о мечтах, из которых трудно выбрать настоящее.',
+'Человек в плаще уходит ночью от аккуратно сложенных кубков в горы. Он оставляет то, что имел, потому что хочет большего. Карта о тихом, но решительном уходе.',
+'Довольный человек сидит перед девятью кубками на полке. Это карта исполненного желания: человек получил то, о чём мечтал. Можно наслаждаться достатком и уютом.',
+'Семья смотрит на радугу из десяти кубков. Это счастье, разделённое с близкими: любовь, дом и согласие. Карта говорит об эмоциональной полноте и благополучии.',
+'Юноша удивлённо смотрит на рыбку, выглянувшую из кубка. Это мягкая весть, творческая идея или нежное чувство. Карта о чуткости и умении удивляться.',
+'Рыцарь неспешно едет на белом коне и бережно несёт кубок. Он романтик и мечтатель. Карта о красивом предложении, признании в любви и вдохновлённой душе.',
+'Королева сидит на берегу и разглядывает богато украшенный закрытый кубок. Она тонко чувствует людей и свою интуицию. Карта о сострадании и глубоких чувствах.',
+'Король спокойно сидит на троне посреди моря, а волны вокруг бушуют. Он владеет своими эмоциями. Карта о мудрости, зрелой доброте и душевном равновесии.',
+'Рука из облака держит меч с короной. Это момент ясности, когда мысль становится острой, как клинок. Карта о прорыве, истине и решении, которое всё расставляет по местам.',
+'Женщина с завязанными глазами сидит спиной к морю и держит два меча крест-накрест. Она не хочет видеть правду и откладывает выбор. Карта о тупике и внутренней обороне.',
+'Сердце пронзено тремя мечами на фоне дождя. Карта о боли расставания, горькой правде, обиде. Это тяжёлое переживание, которое нужно прожить, чтобы вылечиться.',
+'Рыцарь лежит, как на надгробии, а над ним висят три меча. Это передышка, когда нужно восстановить силы. Карта о тишине, отдыхе и уединённом исцелении.',
+'Победитель собирает мечи, а проигравшие уходят. Это победа, за которую заплачено отношениями или честью. Карта о конфликте, где никто не остался счастлив.',
+'Лодочник везёт людей по спокойной воде прочь от бури. Они покидают тяжёлое место и направляются к лучшему. Карта о переходе, отъезде и постепенном облегчении.',
+'Человек уходит из лагеря, унося пять мечей, и оглядывается. Это хитрость, обход и действие тайком. Карта предупреждает о неискренности или призывает действовать осторожно.',
+'Женщина с завязанными глазами стоит среди мечей, связанная. Выход вроде бы есть, но она его не видит. Карта о страхах, которые держат крепче настоящих преград.',
+'Человек сидит в постели посреди ночи, закрыв лицо руками. Над ним висят девять мечей. Это бессонница, тревога и мысли, которые страшнее самой реальности.',
+'Человек лежит лицом вниз, в спине десять мечей, а на горизонте встаёт заря. Это самый тёмный миг и окончательный конец, после которого может начаться новый рассвет.',
+'Юноша стоит на ветру с поднятым мечом и зорко оглядывается. Он любопытен, остёр на язык и жаден до новостей. Карта о быстром уме и желании всё разузнать.',
+'Рыцарь мчится сквозь бурю с поднятым мечом. Он напорист, быстр и ни на кого не оглядывается. Карта о стремительных идеях и решениях, принятых слишком резко.',
+'Королева сидит с поднятым мечом на фоне холодного неба. Она пережила потери и стала проницательной. Карта о честности, независимости и ясном холодном уме.',
+'Король сидит прямо с мечом в руке и смотрит строго. Он судит по закону и логике, а не по чувствам. Карта о власти разума, справедливости и сильном слове.',
+'Рука из облака подносит золотую монету с пентаклем, а внизу цветущий сад. Это начало материального дела: новая работа, доход, возможность. Семя, которое можно вырастить.',
+'Человек жонглирует двумя монетами, соединёнными знаком бесконечности, пока позади качаются корабли. Карта о гибкости и умении справляться с несколькими делами и деньгами сразу.',
+'Мастер работает в храме, а рядом стоят заказчики с чертежом. Это командная работа и признание таланта. Карта о качестве, сотрудничестве и уважении к делу.',
+'Человек сидит с монетой на груди, двумя под ногами и одной на голове. Он крепко держится за своё. Карта о накопительстве, безопасности и страхе потерять нажитое.',
+'Двое нищих бредут по снегу мимо освещённого окна церкви. Это нужда, холод и чувство брошенности. Но помощь рядом, нужно только решиться постучать и принять её.',
+'Богатый человек раздаёт монеты нищим, держа в руках весы. Это щедрость, взаимная выручка и справедливый обмен. Карта о том, что даёшь и получаешь в равной мере.',
+'Человек опирается на мотыгу и рассматривает куст с семью монетами. Он вложил много труда и ждёт плодов. Карта о терпении, оценке результатов и взгляде на долгий срок.',
+'Ремесленник сидит за верстаком и методично чеканит монеты. Он работает с вниманием и усердием. Карта о мастерстве, оттачивании навыка и радости от кропотливого труда.',
+'Женщина в саду с виноградом и соколом на руке наслаждается плодами своих трудов. Она независима и обеспечена. Карта о достатке, который заработан своими силами.',
+'Семья из трёх поколений под аркой с десятью монетами. Это прочное благосостояние, наследство и родовая опора. Карта о стабильности, которая передаётся детям.',
+'Юноша внимательно разглядывает золотую монету на ладони. Он хочет учиться и применять знания на практике. Карта о новом навыке, обещающем деле и осторожном первом шаге.',
+'Рыцарь неспешно сидит на тёмном коне посреди вспаханного поля. Он не торопится, но надёжен. Карта о терпении, упорстве и пути, который медленно, но точно ведёт к цели.',
+'Королева сидит в цветущем саду и держит на коленях монету. Она уютно и по-хозяйски заботится обо всех. Карта о практичности, тепле дома и щедрой заботе.',
+'Король сидит среди виноградных лоз и держит скипетр и монету. Он богат, надёжен и умеет обращаться с деньгами. Карта о финансовой устойчивости и покровительстве.'
+];
+var BK={f:"all",y:0,
+ R:{all:[0,78],maj:[0,22],wand:[22,36],cup:[36,50],swd:[50,64],coin:[64,78]},
+ L:[["all","Все"],["maj","Старшие"],["wand","Жезлы"],["cup","Кубки"],["swd","Мечи"],["coin","Пентакли"]],
+ S:["Жезлы: огонь, энергия и действие.","Кубки: вода, чувства и отношения.","Мечи: воздух, мысли и конфликты.","Пентакли: земля, деньги и быт."],
+ list:function(keep){
+  var b=this,r=b.R[b.f];
+  var chips=b.L.map(function(l){return '<button class="chip" data-f="'+l[0]+'" aria-pressed="'+(b.f==l[0])+'">'+l[1]+'</button>'}).join("");
+  var h="";for(var i=r[0];i<r[1];i++)h+=card(D[i],"button",'data-i="'+i+'" aria-label="'+D[i][1]+'"');
+  app.innerHTML=top('Карт: '+(r[1]-r[0]))+'<div class="chips">'+chips+'</div><div class="grid book">'+h+'</div>';
+  wireHome();
+  app.querySelectorAll(".book .card").forEach(function(c){c.classList.add("open")});
+  app.querySelector(".chips").onclick=function(e){var c=e.target.closest(".chip");if(!c)return;b.f=c.dataset.f;b.y=0;b.list()};
+  app.querySelector(".grid").onclick=function(e){var c=e.target.closest(".card[data-i]");if(!c)return;b.y=window.scrollY;b.detail(+c.dataset.i)};
+  window.scrollTo(0,keep?b.y:0);
+ },
+ detail:function(i){
+  var b=this,r=b.R[b.f],d=D[i];
+  var info=i<22?'Старший аркан № '+d[0]:b.S[Math.floor((i-22)/14)];
+  app.innerHTML='<div class="top"><button class="back" id="bl">‹ К списку</button><span class="stat">'+(i-r[0]+1)+' из '+(r[1]-r[0])+'</span></div>'
+   +'<div class="table">'+card(d,"div","","big")+'</div><h2 class="dt">'+d[1]+'</h2><p class="long">'+T[i]+'</p><p class="sub center">'+info+'</p>'
+   +'<div class="navrow"><button class="go ghost" id="pv" aria-label="Предыдущая">‹</button><button class="go ghost" id="nx" aria-label="Следующая">›</button></div>';
+  later(app.querySelector(".card"));
+  window.scrollTo(0,0);
+  document.getElementById("bl").onclick=function(){b.list(true)};
+  document.getElementById("pv").onclick=function(){b.detail(i>r[0]?i-1:r[1]-1)};
+  document.getElementById("nx").onclick=function(){b.detail(i<r[1]-1?i+1:r[0])};
+ }};
+var Duel={names:['Игрок 1','Игрок 2'],
+ esc:function(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})},
+ setup:function(){
+  var g=this;
+  app.innerHTML=top('Битва карт')+'<h2 class="sec">Кто играет?</h2><input class="inp" id="n1" maxlength="14" value="'+g.esc(g.names[0])+'" aria-label="Первый игрок"><input class="inp" id="n2" maxlength="14" value="'+g.esc(g.names[1])+'" aria-label="Второй игрок"><p class="sub">Ходите по очереди: каждому по 5 карт. Побеждает тот, кто точнее угадает значения.</p><button class="go" id="gob">В бой</button>';
+  wireHome();
+  document.getElementById('gob').onclick=function(){g.names=[document.getElementById('n1').value.trim()||'Игрок 1',document.getElementById('n2').value.trim()||'Игрок 2'];g.start()};
+ },
+ start:function(){this.q=dids().slice(0,10);this.i=0;this.s=[0,0];this.ask()},
+ board:function(p){var g=this;return '<div class="score">'+[0,1].map(function(k){return '<div class="pl'+(p==k?' on':'')+'"><b>'+g.esc(g.names[k])+'</b><span>'+g.s[k]+'</span></div>'}).join('')+'</div>'},
+ ask:function(){
+  var g=this;
+  if(g.i>=g.q.length)return g.end();
+  var p=g.i%2,id=g.q[g.i],d=D[id];
+  var o=shuf([id].concat(dids().filter(function(x){return x!=id}).slice(0,3)));
+  app.innerHTML=top('Карта '+(g.i+1)+' из '+g.q.length)+g.board(p)+'<div class="table">'+card(d,'div','','big')+'</div><p class="lead">'+g.esc(g.names[p])+', что означает эта карта?</p><div class="opts" id="o">'+o.map(function(x){return '<button data-id="'+x+'">'+D[x][3]+'</button>'}).join('')+'</div><div id="nx"></div>';
+  wireHome();later(app.querySelector('.card'));
+  var done=false;
+  document.getElementById('o').onclick=function(e){
+   var b=e.target.closest('button[data-id]');if(!b||done)return;done=true;
+   var ok=+b.dataset.id==id;if(ok)g.s[p]++;
+   b.classList.add(ok?'ok':'bad');
+   if(!ok)document.querySelector('#o button[data-id="'+id+'"]').classList.add('ok');
+   app.querySelector('.score').outerHTML=g.board(p);
+   var last=g.i+1>=g.q.length;
+   var nxEl=document.getElementById('nx');nxEl.innerHTML='<p class="msg '+(ok?'ok':'bad')+'">'+(ok?'Верно!':'Мимо.')+(last?'':' Ход переходит: '+g.esc(g.names[1-p]))+'</p>';
+   setTimeout(function(){if(document.body.contains(nxEl)){g.i++;g.ask()}},1800);
+  };
+ },
+ end:function(){
+  var g=this,a=g.s[0],b=g.s[1];
+  var w=a==b?'Ничья! Вы одинаково хорошо знаете карты.':'Побеждает '+g.esc(g.names[a>b?0:1])+'!';
+  app.innerHTML=top()+g.board(-1)+'<p class="big-score">'+a+' : '+b+'</p><p class="lead">'+w+'</p><button class="go" id="re">Реванш</button><button class="go ghost" id="m2">В меню</button>';
+  wireHome();
+  document.getElementById('re').onclick=function(){g.start()};
+  document.getElementById('m2').onclick=menu;
+ }};
+function recGet(k){try{return +(JSON.parse(localStorage.getItem('taro:rec')||'{}')[k]||0)}catch(e){return 0}}
+function recSet(k,v){try{var r=JSON.parse(localStorage.getItem('taro:rec')||'{}');if(v>(+r[k]||0)){r[k]=v;localStorage.setItem('taro:rec',JSON.stringify(r));return true}}catch(e){}return false}
+var DAY=[
+'Неожиданное предложение или спонтанная поездка, день без плана.|Лёгкость, азарт, желание рискнуть.|Много энергии, но легко забыть поесть и отдохнуть.',
+'Удачный день для начала дел, переговоров и договорённостей.|Уверенность и ясная голова.|Бодрость, собранность, руки всё делают точно.',
+'Событий мало, важны намёки, сны и случайные слова.|Задумчивость, обострённая интуиция.|Спокойное тело, но возможна лёгкая вялость.',
+'День уюта, встреч с близкими, творчества и вкусной еды.|Тепло, нежность, довольство собой.|Хорошее самочувствие, хочется баловать себя.',
+'Дела требуют порядка: сроки, начальство, решения.|Собранность и желание всё контролировать.|Выносливость есть, но возможно напряжение в спине и плечах.',
+'Совет мудрого человека, учёба или разговор со старшими.|Спокойствие, уважение к правилам.|Ровное самочувствие, лучше держаться привычного режима.',
+'Важный выбор или тёплая встреча, разговор по душам.|Нежность и сомнения вперемешку.|Хороший тонус, возможна лёгкая волнительная дрожь.',
+'Быстрый день: дорога, дела, победа в споре.|Решимость, азарт, желание добиться своего.|Много сил, но берегите нервы за рулём.',
+'Нужно проявить терпение с трудным человеком или задачей.|Внутренняя уверенность, мягкая стойкость.|Сил хватает, но не перегружайте себя.',
+'Лучше провести день в одиночестве: тишина, размышления, подведение итогов.|Задумчивость, лёгкая грусть, желание закрыться от людей.|Медленный темп, возможна усталость и зябкость.',
+'Неожиданный поворот: новости, случайная встреча или перемена планов.|Переменчивое настроение, азарт ожидания.|Самочувствие скачет: то прилив сил, то спад.',
+'Решения, документы, честные разговоры, подведение итогов.|Рассудительность и спокойная трезвость.|Ровное состояние, хороший день для режима и обследований.',
+'Планы стоят: придётся ждать, откладывать, смотреть иначе.|Смирение, терпение, непривычный взгляд на вещи.|Тело просит покоя, вялость и затёкшие мышцы.',
+'Закрывается старое дело или отношения, освобождается место для нового.|Грусть и облегчение, чувство перемены.|Упадок сил, но к вечеру становится легче.',
+'Спокойный день, примирения, всё идёт ровно и без спешки.|Равновесие, терпимость к людям.|Мягкое самочувствие, полезны прогулка и режим.',
+'Соблазны: покупки, сладкое, лишние обещания, чужое влияние.|Азарт и желание уступить слабостям.|Тянет переедать или засидеться, организм устаёт от излишеств.',
+'Внезапные новости, срыв планов, неожиданная правда.|Шок, раздражение, затем облегчение.|Скачок давления или нервное напряжение, берегите нервы.',
+'Приятные вести, вдохновение, исполнение небольшой надежды.|Светлое настроение, вера в хорошее.|Лёгкость в теле, хорошо спится и восстанавливаются силы.',
+'Много неясного: слухи, недоговорки, странные сны.|Тревога, неуверенность, обострённая чувствительность.|Сонливость, возможна головная боль, берегите сон.',
+'Удачный, радостный день: успех, встречи, хорошие вести.|Радость, открытость, уверенность.|Прилив сил и отличное самочувствие.',
+'Подведение итогов, важный разговор, зов к решению.|Прозрение и желание всё изменить.|Бодрость после долгой усталости, чувствуется подъём.',
+'Завершение дела, чувство полного порядка, путешествие или награда.|Удовлетворение и гармония.|Тело в хорошем тонусе, ощущение цельности.',
+'Идея или предложение, с которых можно начать новое дело.|Вдохновение, азарт.|Прилив энергии, не терпится двигаться.',
+'Время планировать: выбор между вариантами, взгляд в будущее.|Задумчивость, лёгкая неуверенность.|Спокойное самочувствие, энергия копится.',
+'Ждёте результата или вестей издалека, планы расширяются.|Надежда и ожидание.|Ровный тонус, хороший день для прогулок.',
+'Приятный день: гости, праздник, успех дома.|Радость и чувство уюта.|Хорошее самочувствие, лёгкость.',
+'Споры, суета, конкуренция, мелкие неприятности.|Раздражение, желание доказать своё.|Повышенная возбудимость, напряжение в мышцах.',
+'Заслуженная похвала, победа, признание.|Гордость и уверенность.|Бодрость, прямая осанка.',
+'Придётся отстаивать свою позицию перед давлением.|Стойкость, лёгкое напряжение.|Силы есть, но к вечеру накапливается усталость.',
+'Быстрые события: звонки, сообщения, поездки.|Нетерпение, азарт.|Много энергии, но можно сбиться на спешку.',
+'Тяжёлый день после долгой борьбы, нужно потерпеть ещё немного.|Усталость, настороженность.|Ломота, нужно беречь силы и отдыхать.',
+'Много обязанностей, дела наваливаются разом.|Чувство перегруза и раздражение.|Тяжесть в спине и плечах, сильная усталость.',
+'Любопытная новость или приглашение, повод что-то узнать.|Энтузиазм и лёгкость.|Живость и бодрость, но не хватает усидчивости.',
+'Стремительный день: поездка, внезапная затея, горячий разговор.|Азарт, нетерпение, вспыльчивость.|Избыток энергии, берегитесь суеты и неосторожности.',
+'День для общения: вас заметят, оценят, попросят поддержки.|Тепло, уверенность, обаяние.|Хороший тонус, настроение на высоте.',
+'Удачный день для решений, лидерства и смелых шагов.|Уверенность и вдохновение.|Много сил и энергии, держитесь прямо.',
+'Тёплая весть, новое знакомство или проявление нежности.|Открытое сердце, мягкость.|Спокойное, приятное самочувствие.',
+'Тёплая встреча или примирение, согласие с близким.|Доверие и нежность.|Ровное самочувствие, хорошо отдыхается.',
+'Встреча с друзьями, застолье, небольшой праздник.|Радость общения.|Хорошее настроение, но следите за тем, сколько едите.',
+'Скучный день и предложение, которое легко пропустить.|Апатия, безразличие.|Вялость, сонливость, хочется ничего не делать.',
+'Огорчение из-за потери или неудачи, но не всё потеряно.|Грусть и сожаление.|Упадок сил, ком в горле, нужен покой.',
+'Привет из прошлого: встреча, воспоминание, подарок.|Ностальгия и тепло.|Спокойное, мягкое самочувствие.',
+'Много вариантов и соблазнов, трудно выбрать.|Мечтательность, рассеянность.|Слабость, тяжёлая голова, нужен ясный распорядок.',
+'Уход от привычного: смена обстановки или тихое решение что-то оставить.|Задумчивость, внутренний поиск.|Усталость, хочется уединения и тишины.',
+'Исполнение желания, приятный итог, довольство собой.|Удовлетворение и гордость.|Хорошее самочувствие и аппетит.',
+'Дружный семейный день, тёплая атмосфера дома.|Счастье и умиротворение.|Спокойное тело, хороший сон.',
+'Нежное сообщение, творческая идея, лёгкий сюрприз.|Чуткость и мечтательность.|Лёгкое, приятное самочувствие.',
+'Романтичное предложение или красивый жест.|Мечтательность, возвышенное настроение.|Спокойный тонус, лёгкость.',
+'День заботы о близких и прислушивания к интуиции.|Сострадание, глубокие чувства.|Мягкое состояние, но легко устать от чужих эмоций.',
+'Спокойный день, вы станете мудрой опорой для других.|Зрелая уравновешенность.|Ровное самочувствие, вы хорошо держите себя в руках.',
+'Ясная мысль, важное решение, открывшаяся правда.|Ясность и решимость.|Острый ум, но возможна головная боль от напряжения.',
+'Тупик в решении, вы откладываете выбор.|Напряжение, внутренняя оборона.|Скованность в плечах и шее.',
+'Неприятный разговор или обидная правда.|Боль, обида, слёзы.|Тяжесть в груди, упадок сил.',
+'Тихий день для отдыха и восстановления.|Спокойствие, желание уединиться.|Тело просит покоя, силы возвращаются.',
+'Конфликт или победа ценой чужой обиды.|Раздражение, чувство опустошения.|Напряжение, к вечеру возможна усталость.',
+'Спокойный переезд или отъезд, уход от тяжёлого.|Облегчение, тихая грусть.|Постепенное улучшение самочувствия.',
+'Хитрость, чьи-то недомолвки, повод действовать осторожно.|Настороженность, лёгкая тревога.|Напряжённость, нужно беречь нервы.',
+'Чувство ловушки: кажется, что выбора нет.|Страх и скованность.|Скованность мышц, неровный сон.',
+'Тревожные мысли и бессонница, преувеличенные страхи.|Тревога, мрачные мысли.|Усталость, плохой сон, напряжение в голове.',
+'Окончание тяжёлого этапа, дно, после которого легче.|Боль и облегчение.|Сильная усталость, но к вечеру отпускает.',
+'Новости, любопытные разговоры, повод что-то разузнать.|Любопытство, острый язык.|Много нервной энергии, трудно усидеть на месте.',
+'Стремительные решения и резкие слова.|Напор, нетерпение.|Нервное возбуждение, берегитесь спешки.',
+'День прямых разговоров и холодной ясности.|Независимость, строгость.|Ровное самочувствие, но может не хватать тепла.',
+'Логичные решения, дела, требующие точности.|Спокойный расчёт, уверенность.|Собранность, хорошая работоспособность.',
+'Денежная или деловая возможность, хорошее начало.|Надежда и уверенность.|Физически комфортно, тело в тонусе.',
+'Жонглирование делами и деньгами, много мелких задач.|Занятость, лёгкая суета.|Нормальный тонус, нужно вовремя отдыхать.',
+'Работа в команде, признание мастерства.|Удовлетворение от дела.|Хорошее самочувствие и рабочая бодрость.',
+'Хочется держаться за своё: беречь деньги и время.|Осторожность, замкнутость.|Скованность, напряжение в теле.',
+'Нужда или чувство брошенности, но помощь рядом.|Подавленность, одиночество.|Озноб, усталость, нужны тепло и покой.',
+'Взаимная помощь, подарок, справедливый обмен.|Щедрость и благодарность.|Спокойное, ровное самочувствие.',
+'Время ждать результатов и оценить вложения.|Терпение, задумчивость.|Умеренная усталость, полезна прогулка.',
+'Рабочий день, кропотливый труд, оттачивание навыка.|Сосредоточенность, удовлетворение.|Хорошая выносливость, но берегите спину и глаза.',
+'Спокойный день и плоды прошлых усилий.|Независимость и довольство собой.|Отличное самочувствие, хочется уюта.',
+'Семейный день, забота о близких, чувство надёжной опоры.|Спокойствие, уверенность в будущем.|Крепкое здоровье, ровный тонус.',
+'Новый навык, учёба, практичная идея.|Любознательность, лёгкий азарт.|Хорошая бодрость, внимательность.',
+'Размеренный день, дела идут медленно, но верно.|Упорство и терпеливость.|Ровный тонус, но не нужно взваливать на себя лишнего.',
+'День для хозяйственных дел, заботы и уюта.|Тепло, практичная забота.|Приятное самочувствие, хочется вкусной еды и тепла.',
+'Удачный день для денег и деловых решений.|Спокойная уверенность.|Крепкое самочувствие, хорошая выносливость.'
+];
+var DAYM=[
+'С самого утра появляется идея, предложение или повод начать что-то новое. Энергия действия ищет выход, и первое решение окажется верным. Не откладывайте: сегодня искра ярче, чем завтра.|Вдохновение, азарт, ощущение, что всё возможно. Хочется действовать, не раздумывая долго.|Прилив бодрости, тело просит движения, в руках лёгкость. Хорошо пойдут спорт, уборка, работа руками.|Влечение и жаркий интерес: возможно яркое знакомство или новый виток в отношениях.',
+'День на развилке: вы стоите перед выбором и смотрите вдаль, оценивая планы. Хорошо составлять списки, считать варианты и договариваться о будущем. Решение лучше принять к вечеру.|Задумчивость, лёгкая неуверенность и желание большего. Вы уже многого достигли, но хочется шагнуть дальше.|Тело в норме, энергия копится, но не вся находит выход. Полезны прогулка и свежий воздух.|Разговоры о планах на двоих: куда идти дальше и чего вы оба хотите.',
+'Вы ждёте вестей, результатов или людей издалека, и ожидание уже подходит к концу. Планы расширяются, возможны деловые контакты и перспективные предложения. День хорош для дальних дел.|Надежда, терпеливое ожидание, чувство, что всё движется в нужную сторону.|Ровный тонус, приятна лёгкая нагрузка и прогулка на открытом пространстве.|Весточка от человека, который далеко, или разговор о совместной поездке.',
+'Приятный, праздничный день: гости, семейное событие, завершение важного этапа. Дом наполняется людьми и теплом. Хорошо отмечать успехи и благодарить тех, кто помогал.|Радость, чувство уюта и принадлежности, гордость за сделанное.|Хорошее самочувствие, лёгкость, аппетит. Но следите за мерой в застолье.|Тёплая семейная атмосфера, возможны предложение, знакомство с родными или праздник вдвоём.',
+'Суета, споры и соперничество: каждый тянет на себя, мнения сталкиваются. Мелкие неприятности сыплются одна за другой, но серьёзного вреда не будет. Не лезьте в чужие перепалки.|Раздражение, желание доказать правоту, нетерпимость к чужому мнению.|Повышенная возбудимость, напряжение в плечах и челюстях, трудно усидеть на месте.|Возможны мелкие ссоры; помогает юмор и умение уступить в пустяках.',
+'Вас ждёт заслуженное признание: похвала, успех, победа или приятное возвращение. Люди замечают ваши усилия. Хорошо выступать, показывать результат и принимать поздравления.|Гордость, уверенность, ощущение, что труд оправдался.|Бодрость, прямая осанка, лёгкий шаг. Тело будто расправляется.|Вас ценят и восхищаются вами; возможно красивое проявление внимания.',
+'Придётся отстаивать свою позицию: на вас давят, критикуют или пытаются переубедить. Вы в выгодном положении, если не сдадитесь. День требует стойкости и ясной линии.|Решительность, настороженность, готовность к обороне, лёгкое напряжение.|Силы есть, но к вечеру накапливается усталость, затекают плечи и спина.|Нужно спокойно обозначить свои границы, не нападая на близкого.',
+'Всё ускоряется: звонки, сообщения, поездки, срочные дела. Новости приходят быстро и требуют быстрых ответов. Хорошо решать то, что давно застряло.|Нетерпение, азарт, ощущение, что события несут вас вперёд.|Много энергии, но легко суетиться и упустить мелочи. Не забывайте есть и пить.|Быстрый обмен сообщениями, внезапное свидание или короткая поездка вдвоём.',
+'Тяжёлый день после долгой борьбы: усталость копится, но до финиша недалеко. Вы держите оборону и не сдаётесь. Важно не расходовать силы на лишнее.|Настороженность, усталость, упрямая решимость дойти до конца.|Ломота, тяжесть в теле, нужно беречь силы, пить воду и вовремя отдыхать.|Нужна поддержка близкого человека; не замыкайтесь и просите о помощи.',
+'Дела наваливаются разом: обязанности, чужие просьбы, задачи, которые вы взяли на себя. Хочется всё успеть, но приходится выбирать главное. Попробуйте что-то делегировать.|Чувство перегруза, раздражение, ощущение, что всё тянете в одиночку.|Тяжесть в спине и плечах, сильная усталость к вечеру, нужен отдых.|Близкие могут чувствовать, что у вас нет на них времени; найдите хоть полчаса.',
+'Приходит любопытная новость или приглашение, повод что-то узнать или попробовать. Хорошо учиться, исследовать, задавать вопросы. Первый энтузиазм подтолкнёт к новому делу.|Любопытство, детский азарт, лёгкость и желание всё разузнать.|Живость и бодрость, но трудно сосредоточиться на одном дольше часа.|Лёгкий флирт, весёлая переписка, приятное внимание.',
+'Стремительный день: внезапная затея, поездка, горячий разговор. Вы бросаетесь в дело, не оглядываясь, и многое получается благодаря напору. Но спешка может привести к ошибкам.|Азарт, нетерпение, вспыльчивость, желание действовать сейчас же.|Избыток энергии, хочется бегать и двигаться; берегитесь суеты и неосторожности.|Страсть и порыв, но обещания на бегу легко забываются.',
+'День для общения и влияния: вас заметят, оценят и попросят поддержки. Вы можете организовать людей и зажечь их. Хорошо проявить щедрость и тепло.|Уверенность, обаяние, ощущение собственной притягательности и силы.|Хороший тонус, румянец, настроение на высоте. Тело откликается на движение.|Вы притягательны; близкие тянутся к вашему теплу.',
+'Удачный день для решений, лидерства и смелых шагов. Вы видите общую картину и способны вести за собой. Хорошо запускать проекты, договариваться и брать ответственность.|Уверенность, вдохновение, чувство, что вы на своём месте.|Много сил, хорошая осанка, высокая работоспособность.|Вы надёжный партнёр; близкие ждут от вас уверенной опоры.',
+'Приходит тёплая весть, новое знакомство или проявление нежности. Сердце приоткрывается, и жизнь предлагает чувство, творческий порыв или просто радость. Позвольте себе принять.|Открытость, мягкость, наплыв тёплых чувств.|Спокойное, приятное самочувствие, лёгкость в груди.|Новое чувство или новый уровень близости.',
+'Хороший день для встреч, примирений и договорённостей. Вы находите общий язык с тем, с кем давно не получалось. Взаимность и согласие ощущаются во всём.|Доверие, нежность, душевная близость.|Ровное самочувствие, хорошо отдыхается, сон глубокий.|Тёплый разговор, взаимное признание, согласие между двумя.',
+'День дружеских встреч, застолья и небольшого праздника. Вас зовут в компанию или вы сами собираете людей. Смех и лёгкое общение поднимают дух.|Радость общения, ощущение поддержки и принадлежности.|Хорошее настроение, но легко увлечься едой и бокалом; следите за мерой.|Тёплое общение с друзьями, возможно новое знакомство в компании.',
+'Скучный, вязкий день: ничего не радует, и вы можете не заметить предложение, которое стоит внимания. Окружающим кажется, что вы отстранены. Присмотритесь: возможность рядом.|Апатия, безразличие, лёгкое недовольство и желание остаться в стороне.|Вялость, сонливость, ничего не хочется делать, голова тяжёлая.|Вы можете казаться холодным; не отталкивайте близких своим безразличием.',
+'Огорчение из-за потери или неудачи занимает мысли, но не всё потеряно. Взгляд цепляется за пролитое и не видит того, что осталось. К вечеру придёт больше ясности.|Грусть, сожаление, чувство вины или утраты.|Упадок сил, ком в горле, нужен покой, тепло и мягкая еда.|Обида или старая рана напомнит о себе; поможет разговор по душам.',
+'Привет из прошлого: встреча, воспоминание, подарок или звонок старого знакомого. День окрашен ностальгией, всплывают добрые картины детства. Хорошо перебирать старые фото.|Ностальгия, нежность, лёгкая грусть и тепло.|Спокойное, мягкое самочувствие, хочется уюта и домашней еды.|Возможна встреча с человеком из прошлого или тёплое воспоминание о нём.',
+'Много вариантов и соблазнов, голова кружится от возможностей. Не всё из того, что кажется золотым, таковым окажется. Не принимайте больших решений до вечера.|Мечтательность, рассеянность, трудно выбрать, чего хочется на самом деле.|Слабость, тяжёлая голова, нужен ясный распорядок дня и простая еда.|Легко строить воздушные замки; присмотритесь, что реально.',
+'Вы чувствуете, что пора оставить привычное: уйти от того, что перестало радовать. Возможна смена обстановки или тихое решение что-то завершить. Внешне день спокойный, внутри идёт большая работа.|Задумчивость, внутренний поиск, лёгкая грусть расставания с привычным.|Усталость, хочется уединения и тишины, прогулки в одиночестве.|Возможна внутренняя дистанция; скажите близкому, что вам нужно время.',
+'Приятный итог: желание исполняется, или вы получаете то, что давно хотели. День приносит удовлетворение и чувство достатка. Хорошо отметить успех или побаловать себя.|Довольство, гордость, тихая радость.|Хорошее самочувствие и аппетит, тело расслаблено.|Тепло и удовлетворение в отношениях, приятный вечер вдвоём.',
+'Дружный семейный день: дом наполнен теплом, близкие рядом, всё идёт гладко. Хорошо проводить время вместе, готовить, играть, гулять. Мир и согласие царят в доме.|Счастье, умиротворение, чувство полноты жизни.|Спокойное тело, хороший сон, лёгкая бодрость.|Гармония, общие радости, чувство, что вы вместе и всё хорошо.',
+'Приходит нежное сообщение, творческая идея или лёгкий сюрприз. Хорошо рисовать, писать, придумывать, слушать музыку. Мир удивляет вас маленькими чудесами.|Чуткость, мечтательность, детская непосредственность.|Лёгкое, приятное самочувствие, но эмоции могут быстро меняться.|Милый знак внимания, признание в симпатии или нежная записка.',
+'Вам делают романтичное предложение или красивый жест. Хорошо следовать за мечтой, но помнить о реальности. День подходит для творчества и приятных предложений.|Мечтательность, возвышенное настроение, желание красоты.|Спокойный тонус, лёгкость, лучше не перегружать себя.|Красивые слова и жесты: возможны свидание, цветы, признание.',
+'День для заботы о близких и прислушивания к интуиции. Вы улавливаете чужие настроения, и люди идут к вам с переживаниями. Хорошо помогать и слушать.|Сострадание, глубокие чувства, мягкая мудрость.|Мягкое состояние, но легко устать от чужих эмоций; берегите себя.|Глубокая эмоциональная близость, понимание без слов.',
+'Спокойный день: вы становитесь опорой для других, сохраняя ровность среди волнений. Хорошо давать советы, мирить и поддерживать. Эмоции под контролем.|Зрелая уравновешенность, мудрое сострадание.|Ровное самочувствие, вы хорошо держите себя в руках.|Вы надёжная гавань для близкого человека.',
+'Приходит ясная мысль, правда или важное решение. Всё запутанное вдруг складывается, и вы видите, что делать. Хорошо вести переговоры, писать, разбирать трудные вопросы.|Ясность, решимость, острота ума.|Острый ум, но возможна головная боль от напряжения, глаза устают.|Честный разговор: прозвучит то, что давно нужно было сказать.',
+'Вы в тупике: решение откладывается, потому что одна сторона не хочет смотреть на правду. Всё замерло, и информации пока мало. День подходит, чтобы подумать, а не решать.|Напряжение, внутренняя оборона, нежелание видеть очевидное.|Скованность в плечах и шее, поверхностное дыхание, лёгкая бессонница.|Недосказанность: вы оба ждёте, что другой начнёт первым.',
+'Неприятный разговор или обидная правда выходит на поверхность. Что-то задевает сильнее, чем ожидалось. День требует мужества прожить боль, а не заглушать её.|Боль, обида, слёзы, чувство, что вас ранили.|Тяжесть в груди, упадок сил, ком в горле. Нужен покой.|Возможна ссора или разочарование; не говорите того, о чём пожалеете.',
+'Тихий день, который нужно провести в покое. Мир замедляется, дела подождут, и это правильно. Хорошо отдыхать, медитировать, спать.|Спокойствие, желание уединиться и восстановить силы.|Тело просит покоя, силы возвращаются постепенно, хорошо помогают сон и тишина.|Близкому не нужны слова: достаточно тихого присутствия рядом.',
+'Конфликт или победа, после которой остаётся горький осадок. Вы можете выиграть спор, но потерять тепло с человеком. Стоит подумать, что действительно важно.|Раздражение, чувство опустошения, напряжённая гордость.|Напряжение, возможна усталость и головная боль к вечеру.|Осторожно: победа в споре может обернуться холодком между вами.',
+'Спокойный переезд или отъезд, уход от тяжёлого к лучшему. Что-то уходит, но вы увозите с собой мудрость. День хорош для смены обстановки и тихих решений.|Облегчение, тихая грусть, надежда на спокойные времена.|Постепенное улучшение самочувствия, дыхание становится ровнее.|Вы отдаляетесь от напряжения и тянетесь к покою рядом с близким.',
+'Вокруг хитрость и недомолвки: кто-то что-то скрывает, или вы сами хотите действовать в обход. Нужна осторожность и проверка фактов. Не доверяйте обещаниям на слово.|Настороженность, лёгкая тревога, желание прикрыть тылы.|Напряжённость, нужно беречь нервы и не засиживаться допоздна.|Остерегайтесь двусмысленных слов; честность проще и надёжнее.',
+'Чувство ловушки: кажется, что выбора нет и вы связаны обстоятельствами. На самом деле выход есть, просто его не видно из-за страха. Сделайте маленький шаг.|Страх, скованность, ощущение беспомощности.|Скованность мышц, неровный сон, зажатость в шее и плечах.|Вы можете замкнуться; скажите, что вас сковывает, и станет легче.',
+'Тревожные мысли, бессонница, преувеличенные страхи: ночью всё кажется страшнее, чем днём. Реальных причин для паники меньше, чем кажется. Помогут план и разговор.|Тревога, мрачные мысли, самоуничижение.|Усталость, плохой сон, напряжение в голове и челюстях.|Страхи могут бросать тень на отношения; поделитесь ими с близким.',
+'Заканчивается тяжёлый этап: дно пройдено, хуже уже не будет. День может быть болезненным, но он ставит точку. После окончания приходит облегчение.|Боль и облегчение вперемешку, чувство, что худшее позади.|Сильная усталость, но к вечеру постепенно отпускает.|Старая боль в отношениях закрывается; дальше будет легче.',
+'Новости, любопытные разговоры, повод что-то разузнать. Вы хватаете информацию на лету и задаёте острые вопросы. Хорошо учиться, читать, переписываться.|Любопытство, острый язык, живой ум.|Много нервной энергии, трудно усидеть на месте, пальцы просят дела.|Остроумный разговор, лёгкая перепалка, интерес к мыслям собеседника.',
+'Стремительные решения и резкие слова: вы мчитесь вперёд и ни на кого не смотрите. День хорош для быстрых дел, но опасен для тонких разговоров. Сначала подумайте.|Напор, нетерпение, желание всё решить прямо сейчас.|Нервное возбуждение, берегитесь спешки и неосторожности на дороге.|Резкое слово может ранить; смягчайте тон.',
+'День прямых разговоров и холодной ясности. Вы видите людей насквозь и не боитесь говорить правду. Хорошо разбирать сложные ситуации, отсекать лишнее.|Независимость, строгость, трезвое отношение к людям.|Ровное самочувствие, но может не хватать тепла и телесного уюта.|Прямота ценится, но не забывайте про мягкость в голосе.',
+'Логичные решения и дела, требующие точности: документы, расчёты, юридические вопросы. Вы руководите разумом, и это принесёт результат. Хорошо взвешивать и договариваться.|Спокойный расчёт, уверенность, ясная голова.|Собранность, хорошая работоспособность, но тело долго держится в напряжении.|Партнёру нужна ясность: говорите чётко и по делу.',
+'Появляется возможность в делах или с деньгами: новая работа, доход, полезное знакомство. Это семя, которое можно вырастить, если действовать вовремя. Хорошо начинать практичные дела.|Надежда, уверенность, чувство опоры под ногами.|Физически комфортно, тело в тонусе, хороший аппетит.|Прочное начало: надёжность и забота, возможно приятный подарок.',
+'День жонглирования: деньги, дела, обязанности идут одновременно, и нужно удерживать баланс. Мелкие задачи требуют гибкости. Хорошо планировать бюджет и распределять время.|Занятость, лёгкая суета, азарт от умения справляться.|Нормальный тонус, но нужно вовремя отдыхать, иначе к вечеру усталость.|Времени на близких мало; найдите окно для короткого разговора.',
+'Работа в команде, признание мастерства, совместный результат. Вас ценят за качество, и совет профессионала окажется кстати. Хорошо обсуждать планы с коллегами.|Удовлетворение от дела, чувство принадлежности к команде.|Хорошее самочувствие и рабочая бодрость.|Совместные дела сближают; общий проект объединяет.',
+'Хочется держаться за своё: беречь деньги, время и силы. Вы настороженно относитесь к тратам и чужим просьбам. Хорошо считать, откладывать, наводить порядок в финансах.|Осторожность, замкнутость, страх потерять нажитое.|Скованность, напряжение в плечах и спине, зажатость.|Не прячьтесь за стеной: близкому не хватает вашей открытости.',
+'Нужда или чувство брошенности: денег не хватает, или вы чувствуете себя одиноко и замёрзшим. Но помощь рядом: стоит лишь обратиться. Не стесняйтесь просить.|Подавленность, одиночество, ощущение, что вы остались за бортом.|Озноб, усталость, нужны тепло, горячее питьё и покой.|Не молчите о трудностях: поддержка ближе, чем кажется.',
+'Взаимная помощь, подарок, справедливый обмен. Вы можете получить поддержку или помочь сами. Хорошо делиться, договариваться и возвращать долги.|Щедрость, благодарность, чувство справедливости.|Спокойное, ровное самочувствие, приятная лёгкость.|Забота и внимание: вы даёте и получаете в равной мере.',
+'Время ждать результатов и оценивать вложения: то, что посеяно, ещё растёт. Можно подвести промежуточные итоги и решить, продолжать ли. Спешка не ускорит рост.|Терпение, задумчивость, спокойное сомнение.|Умеренная усталость, полезна прогулка и работа на свежем воздухе.|Отношения требуют времени; не требуйте плодов раньше срока.',
+'Рабочий день: кропотливый труд, оттачивание навыка, внимание к деталям. Всё идёт медленно, но качество растёт. Хорошо делать то, что требует усердия.|Сосредоточенность, удовлетворение от хорошо сделанного.|Хорошая выносливость, но берегите спину, шею и глаза.|Вы можете быть слишком погружены в работу; уделите внимание близкому.',
+'Спокойный день, когда можно пожинать плоды прошлых усилий. Вы независимы и обеспечены, и вам есть чем гордиться. Хорошо побаловать себя, обустроить уют.|Независимость, довольство собой, изящная уверенность.|Отличное самочувствие, хочется уюта и красоты.|Вы наслаждаетесь собой и уютом; приятный вечер в приятной компании.',
+'Семейный день: забота о близких, обсуждение общих планов, чувство надёжной опоры. Хорошо решать вопросы дома и наследства, говорить о будущем. Родные рядом.|Спокойствие, уверенность в будущем, чувство принадлежности к роду.|Крепкое здоровье, ровный тонус, хороший сон.|Прочные, надёжные отношения; разговор о совместном будущем.',
+'Новый навык, учёба, практичная идея. Хорошо записаться на курс, прочесть книгу, попробовать новое дело руками. Вы внимательны к деталям и хотите разобраться.|Любознательность, лёгкий азарт, желание стать лучше.|Хорошая бодрость, внимательность, но не хватает опыта.|Скромные, но искренние знаки внимания, приятная забота.',
+'Размеренный день: дела идут медленно, но верно. Нет рывков, зато есть прогресс. Хорошо делать рутинные дела, проверять результаты и не торопиться.|Упорство, терпеливость, надёжность.|Ровный тонус, но не нужно взваливать на себя лишнего.|Постоянство и верность: на вас можно положиться.',
+'День для хозяйственных дел, заботы и уюта: приготовить еду, обустроить дом, позаботиться о ком-то. Практичная щедрость принесёт радость. Хорошо принимать гостей.|Тепло, практичная забота, хозяйская уверенность.|Приятное самочувствие, хочется вкусной еды, мягкого пледа.|Забота и уют: вы окружаете близких теплом.',
+'Удачный день для денег и деловых решений: сделки, инвестиции, управление. Вы действуете надёжно и расчётливо, и это приносит плоды. Хорошо подписывать договоры.|Спокойная уверенность, чувство стабильности и достатка.|Крепкое самочувствие, хорошая выносливость, ровное состояние.|Вы надёжная опора и щедрый партнёр.'
+];
+var DAYL=[
+'День начнётся без чёткого плана, и это окажется к лучшему. Вам может поступить неожиданное предложение, сорваться привычный распорядок или подвернуться спонтанная поездка. Многое решится по ходу дела, а не по расписанию.|Вас потянет на лёгкость и озорство, захочется делать то, что нравится, не оглядываясь на мнение других. Настроение приподнятое, местами беспечное; возможна эйфория от чувства свободы.|Энергии много, тело просится двигаться, гулять, не сидеть на месте. Но вы легко забудете поесть или попить, а к вечеру внезапно почувствуете, что сил нет.',
+'Всё необходимое для задуманного окажется под рукой: нужные люди, информация, возможность. Удачно пройдут переговоры, звонки и первые шаги в новом деле. Слова сегодня работают на вас и убеждают собеседников.|Вы чувствуете собственную силу и ясность цели. Голова светлая, мысли складываются чётко, появляется азарт и вера, что получится.|Прилив бодрости, особенно в первой половине дня. Руки уверенные, реакция быстрая, речь чёткая. К вечеру возможна усталость от интенсивной умственной работы.',
+'Внешних событий будет немного, зато много скрытого: намёки, недосказанное, странные совпадения, вещие сны. Вы можете узнать то, чего вам не говорили прямо, просто наблюдая и слушая. Спешить с выводами не стоит.|Задумчивое, тихое настроение. Интуиция обострена, вы чувствуете чужие эмоции и ложь. Хочется уйти в себя и помолчать, а шумные компании утомят.|Тело спокойное, но вялое, возможна сонливость днём. Чувствительность повышена: резкие звуки и свет раздражают. Хорошо помогают тишина, тёплый чай и ранний сон.',
+'День будет щедрым и плодородным: встречи с близкими, домашние хлопоты в радость, творческие идеи, возможно приятная покупка или подарок. Удастся порадовать других и принять заботу самому. Хорошо готовить, украшать дом, быть на природе.|Тепло, нежность, чувство, что жизнь вас любит. Вы довольны собой и окружающими, хочется заботиться и баловать. Лёгкая сентиментальность.|Тело отзывчиво, самочувствие хорошее, кожа и волосы выглядят лучше обычного. Аппетит повышен, тянет на вкусное и сладкое, следите за мерой. Приятны тёплая ванна и мягкая одежда.',
+'Рабочий день под знаком порядка: сроки, отчёты, встречи с начальством или официальными лицами. Придётся принимать решения и брать ответственность. Всё, что вы упорядочите, будет держаться долго.|Деловая собранность, желание всё взять под контроль. Вы настроены серьёзно, можете быть жёсткими и нетерпимыми к беспорядку и чужим оправданиям.|Выносливость хорошая, но тело держится в напряжении: ноет шея, спина, плечи, челюсти. К вечеру поможет растяжка и горячий душ. Сидите прямо и не забывайте про перерывы.',
+'День, когда пригодятся совет старшего, учитель, книга или проверенный способ. Возможен разговор с родителями, наставником или официальное мероприятие. События идут по привычному порядку, без сюрпризов.|Спокойное, уважительное расположение духа. Вы не хотите ничего ломать, тянет к традициям, привычным ритуалам, семейным обычаям. Появляется чувство принадлежности к чему-то большему.|Самочувствие ровное, предсказуемое. Лучше всего поддержат привычный режим, домашняя еда и размеренная прогулка. Лёгкая скованность в шее и плечах.',
+'Вас ждёт выбор, который нельзя сделать только рассудком: между людьми, предложениями или путями. Возможна важная встреча, откровенный разговор или признание. Многое прояснится в разговоре по душам.|Нежность смешана с волнением. Вы остро чувствуете близость и расстояние между людьми, сомневаетесь, но хотите быть честным с собой.|Тонус хороший, но тело реагирует на эмоции: сердцебиение, лёгкая дрожь, бабочки в животе. Сон может быть беспокойным из-за мыслей. Приятны объятия и прикосновения.',
+'Динамичный, быстрый день: дорога, встречи, много дел подряд. Вы сможете выиграть спор, добиться своего или обогнать конкурентов. Главное: держать курс и не позволять другим сбивать вас.|Решимость, азарт и желание победить. Вы собраны, как перед стартом, но можете быть резковаты и нетерпеливы с теми, кто мешает.|Много сил и энергии, реакция быстрая. Но нервы натянуты, как струна: опасайтесь спешки за рулём, резких движений и пропущенных обедов. Вечером нужна разрядка.',
+'Придётся иметь дело с трудным человеком или упрямой задачей. Грубой силой ничего не добьётесь, а терпение и мягкость принесут победу. Вы можете помочь тому, кто растерялся или напуган.|Спокойная внутренняя уверенность, умение не поддаваться на провокации. Вы чувствуете, что можете справиться с собственными страхами и порывами.|Силы достаточно, но расходуются тихо и незаметно. Дыхание ровное, тело послушное. Не перегружайте себя, чтобы вечером не рухнуть от усталости.',
+'День проходит в уединении или в стороне от шума. Хорошо подвести итоги, разобрать накопившееся, обдумать планы, побыть наедине с книгой или мыслями. Люди могут быть недоступны, а разговоры поверхностны, и это нормально.|Задумчивость, тихая грусть, желание закрыться от людей и побыть самому. Вы смотрите на себя со стороны и ищете ответ внутри, а не в толпе. Лёгкое чувство одиночества.|Медленный темп, тело тяжелее обычного, быстро устаёте. Возможна зябкость, холодные руки и ноги. Лучше тёплая одежда, горячее питьё и спокойный вечер при мягком свете.',
+'День непредсказуем: возможны неожиданные новости, случайная встреча, перемена планов, везение или, наоборот, досадная помеха. Всё быстро меняется, и то, что утром казалось важным, к вечеру может потерять значение.|Переменчивое настроение: то азарт и надежда, то тревога и неуверенность. Вы чувствуете, что судьба вот-вот повернётся, и ждёте этого.|Самочувствие скачет: то прилив сил, то внезапный спад. Давление и сон могут быть неровными. Не планируйте на сегодня слишком жёстко.',
+'День документов, договорённостей, решений и честных разговоров. Могут подводиться итоги, выясняться, кто прав. Всё, что вы делали раньше, получит заслуженный результат, хороший или нет.|Трезвое, рассудительное настроение. Вы хотите разобраться без эмоций, взвесить факты и принять справедливое решение. Остро чувствуете любую неправду.|Ровное состояние, хорошая собранность. Тело любит порядок: режим сна, питания и осанка дают заметный эффект. Подходящий день для планового осмотра.',
+'Дела замедляются, планы откладываются, придётся ждать ответа или решения. Это вынужденная пауза, во время которой стоит посмотреть на ситуацию с другой стороны. Давить на события бесполезно.|Смирение и непривычная тишина внутри. Вы отпускаете контроль и впервые за долгое время не рвётесь вперёд. Возможно лёгкое чувство подвешенности.|Тело просит покоя: вялость, затёкшие мышцы, тяжесть в ногах. Хорошо помогают лежание, мягкая растяжка, спокойное дыхание. Избегайте суеты.',
+'Закрывается одна глава: заканчиваются дела, отношения, привычка или этап. Это может быть тихое окончание, без драмы, но с чувством необратимости. На освободившемся месте к вечеру проглянет новое.|Смесь грусти и облегчения. Вы понимаете, что прошлое уходит, и немного скорбите по нему. К концу дня на душе становится легче и свободнее.|Упадок сил в первой половине дня, чувство опустошения. Позже тело отпускает, дышится глубже. Помогают порядок вокруг и избавление от ненужных вещей.',
+'Спокойный, ровный день без резких поворотов: примирения, мягкие договорённости, взаимные уступки. Всё удаётся, если не спешить и не впадать в крайности. Хорошо работать в ритме и заниматься делами понемногу.|Равновесие и терпимость. Вы лёгко находите золотую середину, не раздражаетесь по пустякам, умеете выслушать оба мнения.|Мягкое, ровное самочувствие. Телу полезны умеренная нагрузка, прогулка, вода и регулярное питание. Сон глубокий, силы возвращаются быстро.',
+'Вас будут соблазнять: покупками, сладким, лишними обещаниями или чьим влиянием. Возможны зависимость от чужого мнения, навязчивая идея, договор на невыгодных условиях. Читайте всё внимательно.|Азарт, желание уступить слабости, привязанность к тому, что вредит. Вы чувствуете притяжение запретного, но в глубине понимаете, что держит вас на цепи только привычка.|Тянет переедать, засидеться, выпить лишнего или залипнуть в телефоне. Организм устаёт от излишеств, к вечеру тяжесть и вялость. Помогает вода и ранний отбой.',
+'Внезапные события, которые ломают привычное: срыв планов, неожиданная правда, резкая новость, споры. То, что держалось на иллюзиях, рухнет. Это больно, но расчищает место.|Шок, раздражение, ощущение, что земля ушла из-под ног. Затем приходит облегчение, что всё наконец прояснилось.|Нервное напряжение, скачки давления, учащённое сердцебиение, возможны головная боль и бессонница. Поможет глубокое дыхание, вода и прогулка на свежем воздухе.',
+'Спокойный, светлый день: приятные вести, вдохновение, исполнение небольшой надежды. Возможна встреча с человеком, который поддержит и вернёт веру. Хорошо делать то, что вас исцеляет и наполняет.|Светлое, тихое настроение, вера в хорошее, лёгкость на душе. Вы будто отдохнули после долгой бури и снова видите будущее.|Лёгкость в теле, ясная голова, хороший сон. Силы восстанавливаются, организм приходит в равновесие. Полезны вода, прогулка у воды и вечер под открытым небом.',
+'Много неясного: слухи, недомолвки, странные сны, ощущение, что от вас что-то скрывают. Обстоятельства туманны, и первые впечатления могут быть обманчивы. Не торопитесь с выводами и подписями.|Тревога, неуверенность, обострённая чувствительность. Фантазия рисует страшные картины, и разобрать, где реальность, а где воображение, непросто.|Сонливость, тяжёлая голова, колебания самочувствия вместе с настроением. Возможны головные боли, бессонница или яркие сны. Берегите режим и не засиживайтесь допоздна.',
+'Удачный, щедрый день: успех в делах, радостные встречи, хорошие вести, признание. Многое получается легко, люди тянутся к вам. Хорошо проводить время с детьми, на улице, в компании.|Радость, открытость, уверенность в себе. Вы чувствуете, что всё идёт как надо, и готовы делиться теплом.|Прилив сил, хорошее здоровье, румянец, аппетит. Тело просит движения и света. Не забывайте про воду и защиту от солнца.',
+'День подведения итогов и зова к новому: важный разговор, решение, которое вы откладывали, возвращение к прошлому с новым пониманием. Вы можете простить или быть прощённым, получить ответ, которого ждали.|Пробуждение: вдруг становится ясно, чего вы на самом деле хотите. Сильные чувства, желание всё изменить, внутренняя честность.|Бодрость после долгой усталости, чувство подъёма. Тело будто пробуждается: хочется двигаться, дышать, менять привычки. Но не бросайтесь в крайности.',
+'Дело наконец-то завершается: результат, награда, поездка, чувство, что всё сложилось. Хорошо завершать начатое, отмечать успех, путешествовать или благодарить тех, кто был рядом.|Глубокое удовлетворение и гармония. Вы чувствуете себя цельным, на своём месте, готовым к новому этапу.|Тело в хорошем тонусе, лёгкость, гибкость, ощущение единства с собой. Подходит для танцев, йоги и всего, что соединяет тело и дыхание.'
+];
+var DAYX=[
+'Лёгкий флирт или внезапное приглашение; не давайте обещаний на бегу.|Хорошо для начинаний, плохо для крупных расходов.|Лучше всего день пойдёт с утра, к вечеру энергия рассеется.|Попробуйте что-то новое, но заранее проверьте детали.',
+'Вы сможете убедительно сказать то, что давно хотели.|Удачные переговоры, подписание договорённостей, презентация идей.|Пик активности в первой половине дня.|Не откладывайте то, что давно планировали начать.',
+'Больше слушайте, чем говорите: важное прозвучит между строк.|Не торопитесь с решениями, собирайте информацию.|Вечер и тишина принесут самые верные мысли.|Доверьтесь внутреннему голосу и запишите сны.',
+'Нежность и забота: хороший день для семьи и свиданий.|Творческие задачи удаются, деньги уходят на приятное.|Лучшие часы: середина дня и вечер.|Побалуйте себя и близких, приготовьте что-нибудь вкусное.',
+'Отношения требуют ясных договорённостей и надёжности.|Хорошо для планов, отчётов и управления; держите бюджет под контролем.|Продуктивнее всего утро и первая половина дня.|Составьте план и придерживайтесь его, но не будьте жёстки с близкими.',
+'Тёплые разговоры со старшими или близкими, семейные традиции.|Помогут совет опытного человека и проверенные методы.|Лучше всего днём, в спокойном ритме.|Обратитесь за советом к тому, кому доверяете.',
+'Откровенный разговор или признание: слушайте, о чём говорит сердце.|Выбор партнёра по делу или решение, где важны ценности.|Вечер принесёт самые искренние минуты.|Выбирайте то, что созвучно сердцу, а не выгоде.',
+'Страсть и напор: не давите на близких.|Большие успехи в делах, дороге и конкуренции.|Самые удачные часы: с утра до обеда.|Определите цель и идите прямо к ней, не отвлекаясь.',
+'Мягкость и терпение разрешат недоразумение.|Сложные задачи решаются спокойно, без нажима.|Для трудных разговоров лучше середина дня.|Говорите тихо и уверенно: это сильнее крика.',
+'Лучше побыть вдали от шума, близкие поймут.|Подведение итогов, учёт, размышления над планами; не время рекламировать себя.|Самое благоприятное время: вечер и тихая ночь.|Выделите час наедине с собой и зажгите тёплый свет.',
+'Неожиданная встреча или весточка, судьба шутит.|Возможна удачная случайность или смена условий.|Самое непредсказуемое время: вторая половина дня.|Будьте гибкими и готовыми к смене планов.',
+'Нужна честность: скажите то, что действительно думаете.|Хорошо для договоров, документов и споров, где важна правота.|Утро подходит для решений, вечер для итогов.|Взвесьте все за и против прежде, чем решать.',
+'Отношения замирают: не торопите события и не давите.|Решение откладывается, но это время для переосмысления.|Лучше всего днём, для спокойного созерцания.|Посмотрите на ситуацию с другой стороны.',
+'Возможен конец одной истории и тихое начало другой.|Заканчивается проект или договорённость, освобождаются ресурсы.|К вечеру придёт чувство облегчения.|Отпустите то, что давно отжило, без драмы.',
+'Лад и согласие, мягкие компромиссы.|Ровная работа без спешки, хорошо для долгих проектов.|Спокойный ритм весь день, особенно утром и вечером.|Соблюдайте меру во всём: в работе, еде и словах.',
+'Страсть и ревность, остерегайтесь манипуляций.|Рискованные траты и соблазнительные предложения: читайте условия.|Самое опасное время для слабостей: вечер.|Спросите себя, чего вы действительно хотите, а не что вас тянет.',
+'Возможна резкая откровенность или ссора, после которой станет честнее.|Срыв планов или неожиданные расходы, готовьте запасной план.|Самое напряжённое время: первая половина дня.|Сохраняйте спокойствие и не принимайте решений в гневе.',
+'Тепло и доверие, хороший день для общих мечтаний.|Вдохновение в творчестве, надежды на улучшение дел.|Лучшее время: вечер, лучше всего под открытым небом.|Загадайте желание и сделайте один маленький шаг к нему.',
+'Недосказанность и сомнения: не стройте догадок.|Не подписывайте важного, возможен обман или путаница.|Самое сложное время: поздний вечер и ночь.|Не принимайте важных решений, дождитесь ясности.',
+'Тепло и радость, подходит для встреч и свиданий.|Удачные дела, хороший день для успеха и признания.|Лучшие часы: день, пока много света.|Выйдите на улицу, улыбнитесь и поделитесь радостью.',
+'Прощение и откровенный разговор, возвращение к старому.|Подведение итогов, важные решения, новый взгляд на карьеру.|Самое благоприятное время: утро.|Откликнитесь на зов, который вы давно слышите внутри.',
+'Гармония и ощущение завершённости, тёплый день для двоих.|Завершение проекта, награда, путешествие.|Хорошо весь день, кульминация во второй половине.|Порадуйтесь достигнутому и подумайте, куда идти дальше.'
+];
+var Day={
+ fmt:function(i){var m=i>=22?DAYM[i-22]:null,p=(i<22&&DAYL[i]?DAYL[i]:m||DAY[i]).split('|').slice(0,3),h=['События дня','Настроение','Самочувствие'];if(i<22&&DAYX[i]){p.push(DAYX[i].split('|')[0]);h.push('Отношения')}else if(m){p.push(m.split('|')[3]);h.push('Отношения')}return '<div class="dayp">'+p.map(function(x,k){return '<h3>'+h[k]+'</h3><p>'+x+'</p>'}).join('')+'</div>'},
+ key:function(){var n=new Date();return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate()},
+ salt:function(){try{var s=localStorage.getItem('taro:salt');if(!s){s=Math.random().toString(36).slice(2);localStorage.setItem('taro:salt',s)}return s}catch(e){return 'x'}},
+ idx:function(){var s=this.key()+this.salt(),h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000003;return h%D.length},
+ show:function(){
+  var i=this.idx(),d=D[i],n=new Date();
+  var info=i<22?'Старший аркан № '+d[0]:BK.S[Math.floor((i-22)/14)];
+  var dt=n.toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'long'});
+  app.innerHTML=top('Карта дня')+'<p class="sub center">'+dt+'</p><div class="table">'+card(d,'div','','big')+'</div><h2 class="dt">'+d[1]+'</h2>'+Day.fmt(i)+'<p class="sub center">'+info+'</p><p class="note">Завтра выпадет новая карта. Это для размышления и развлечения.</p>';
+  wireHome();later(app.querySelector('.card'),500);window.scrollTo(0,0);
+ }};
+var CASES=[
+{who:'К вам заходит молодая женщина с небольшим чемоданом. Билет в один конец торчит из кармана.',c:['Восьмёрка Кубков','Шут','Звезда'],q:['Стоит ли мне уехать в другой город и начать всё заново?','Когда мне вернут одолженные деньги?','Помирюсь ли я с сестрой после ссоры?','Как мне выбрать подарок на день рождения?'],why:'Восьмёрка Кубков в прошлом: человек ушёл от привычного. Шут в настоящем: шаг в неизвестность. Звезда в будущем: надежда на хороший исход. Это вопрос о переезде и новом начале.'},
+{who:'Мужчина в пальто раскладывает на столе чертежи и счета. Глаза у него горят.',c:['Туз Пентаклей','Маг','Король Пентаклей'],q:['Стоит ли мне открыть собственное дело?','Как справиться с бессонницей?','Простит ли меня друг?','Куда поехать в отпуск?'],why:'Туз Пентаклей: новая возможность в делах. Маг: всё нужное уже есть, пора начинать. Король Пентаклей: устойчивый успех и достаток. Гость спрашивает о своём деле.'},
+{who:'Девушка крутит в пальцах кольцо и всё время улыбается, хотя глаза тревожные.',c:['Влюблённые','Двойка Кубков','Десятка Кубков'],q:['Стоит ли мне выйти замуж за любимого человека?','Как мне получить повышение на работе?','Почему я плохо сплю?','Продавать ли мне старую машину?'],why:'Влюблённые: выбор сердцем. Двойка Кубков: взаимность и союз двоих. Десятка Кубков: семейное счастье. Гостья спрашивает о браке.'},
+{who:'Парень в наушниках почти не поднимает глаз. Он говорит, что неделю не выходил из комнаты.',c:['Отшельник','Девятка Мечей','Звезда'],q:['Как справиться с тревогой и снова выйти к людям?','Какую профессию мне выбрать?','Стоит ли покупать машину?','Как найти хобби на выходные?'],why:'Отшельник: добровольное одиночество. Девятка Мечей: тревожные мысли по ночам. Звезда: надежда на исцеление. Гость хочет выбраться из замкнутости и тревоги.'},
+{who:'Женщина стоит в дверях, сжимая ключи. Её голос дрожит: дома накануне было шумно.',c:['Пятёрка Жезлов','Башня','Туз Кубков'],q:['Сможем ли мы помириться после большой ссоры?','Когда я смогу купить квартиру?','Как мне сдать экзамен по вождению?','Стоит ли завести кошку?'],why:'Пятёрка Жезлов: споры и столкновения. Башня: внезапный слом привычного. Туз Кубков: новое чувство и открытое сердце. Гостья спрашивает о примирении.'},
+{who:'Студент приходит ночью с пачкой конспектов под мышкой и красными от усталости глазами.',c:['Паж Пентаклей','Восьмёрка Пентаклей','Мир'],q:['Сдам ли я сессию, если продолжу так заниматься?','Стоит ли мне бросить университет?','Любит ли меня человек, который не пишет?','Как найти потерянный кошелёк?'],why:'Паж Пентаклей: желание учиться. Восьмёрка Пентаклей: упорный труд. Мир: цель достигнута. Гость спрашивает о сессии и результатах учёбы.'},
+{who:'Пожилой мужчина долго смотрит в окно и вспоминает, как раньше собирались все вместе.',c:['Десятка Пентаклей','Иерофант','Десятка Кубков'],q:['Как собрать всю семью за одним столом и сохранить наши традиции?','Как мне избавиться от долгов?','Выиграю ли я в лотерею?','Стоит ли начать бегать по утрам?'],why:'Десятка Пентаклей: родовая опора. Иерофант: традиции. Десятка Кубков: семейное счастье. Гость мечтает о крепкой семье и общих обычаях.'},
+{who:'Женщина кладёт на стол две визитки и говорит, что обе компании ждут ответа до завтра.',c:['Двойка Жезлов','Семёрка Кубков','Справедливость'],q:['Какое из двух предложений о работе мне принять?','Как забыть бывшего?','Что подарить маме на юбилей?','Когда мне ждать вестей из-за границы?'],why:'Двойка Жезлов: выбор пути. Семёрка Кубков: много соблазнов и иллюзий. Справедливость: взвешенное решение. Гостья выбирает между двумя предложениями.'},
+{who:'Усталый человек тащит сумку с папками и говорит, что везде успевает один.',c:['Десятка Жезлов','Девятка Жезлов','Четвёрка Мечей'],q:['Как мне перестать тянуть всё одному и отдохнуть?','Стоит ли мне переехать в другой город?','Как познакомиться с новыми людьми?','Какой диван выбрать в гостиную?'],why:'Десятка Жезлов: непосильная ноша. Девятка Жезлов: усталость после долгой борьбы. Четвёрка Мечей: отдых и восстановление. Гость хочет сбросить груз и отдохнуть.'},
+{who:'Женщина разглядывает детскую фотографию и улыбается, но в глазах грусть.',c:['Шестёрка Кубков','Смерть','Туз Жезлов'],q:['Как мне отпустить прошлое и начать новую главу?','Что приготовить на семейный ужин?','Когда мне повысят зарплату?','Какой язык лучше выучить?'],why:'Шестёрка Кубков: ностальгия по прошлому. Смерть: закрытие целой главы. Туз Жезлов: новая энергия и искра. Гостья хочет начать жизнь заново.'},
+{who:'Парень с гитарой в чехле мнётся у двери и спрашивает, не поздно ли ему начинать.',c:['Паж Жезлов','Туз Жезлов','Восьмёрка Пентаклей'],q:['Смогу ли я стать музыкантом, если буду усердно заниматься?','Как найти работу в другом городе?','Простит ли меня подруга?','Какую машину мне купить?'],why:'Паж Жезлов: вдохновение и энтузиазм. Туз Жезлов: искра идеи. Восьмёрка Пентаклей: упорный труд и мастерство. Гость спрашивает о музыкальном пути.'},
+{who:'Женщина нервно мнёт перчатки: ей кажется, что муж что-то скрывает.',c:['Семёрка Мечей','Луна','Туз Мечей'],q:['Говорит ли мой партнёр мне правду?','Как заполнить налоговую декларацию?','Что приготовить на ужин?','Куда поехать летом?'],why:'Семёрка Мечей: действие тайком. Луна: неясность и тревога. Туз Мечей: истина выходит наружу. Гостья хочет знать, честен ли с ней партнёр.'},
+{who:'Старый мастер протягивает ключи от мастерской молодому подмастерью.',c:['Тройка Пентаклей','Иерофант','Паж Пентаклей'],q:['Кому передать своё дело и научить ремеслу?','Как победить на выборах в совет?','Что подарить внуку на день рождения?','Как мне выздороветь после болезни?'],why:'Тройка Пентаклей: мастерство. Иерофант: наставник и традиция. Паж Пентаклей: ученик, желающий учиться. Гость хочет передать ремесло.'},
+{who:'Девушка держит список гостей и связку воздушных шаров.',c:['Тройка Кубков','Четвёрка Жезлов','Солнце'],q:['Стоит ли устроить большой праздник для друзей и семьи?','Как справиться с долгами?','Стоит ли мне уехать за границу?','Как найти пропавшего кота?'],why:'Тройка Кубков: дружеский праздник. Четвёрка Жезлов: торжество и дом. Солнце: радость и успех. Гостья планирует большое празднование.'},
+{who:'Мужчина с красными глазами рассказывает, что его бросили после семи лет вместе.',c:['Тройка Мечей','Пятёрка Кубков','Шестёрка Мечей'],q:['Как пережить расставание и двигаться дальше?','Какую работу мне выбрать?','Когда будет мой отпуск?','Как собрать компьютер?'],why:'Тройка Мечей: сердечная боль. Пятёрка Кубков: скорбь о потерянном. Шестёрка Мечей: переход к спокойным водам. Гость хочет пережить разрыв.'},
+{who:'Девушка шепчет, что не хочет идти домой: там ждёт тяжёлый разговор с родителями.',c:['Сила','Император','Умеренность'],q:['Как спокойно поговорить с родителями и найти компромисс?','Купить ли билет на концерт?','Как заработать на отпуск?','Почему мне снятся странные сны?'],why:'Сила: спокойная уверенность. Император: родительский авторитет. Умеренность: золотая середина. Гостья ищет мирный разговор с родителями.'},
+{who:'Мужчина в рабочей одежде кладёт на стол стопку неоплаченных счетов.',c:['Пятёрка Пентаклей','Шестёрка Пентаклей','Звезда'],q:['Кого попросить о помощи, чтобы выбраться из долгов?','Куда поехать на выходные?','Как научиться рисовать?','Что подарить любимой?'],why:'Пятёрка Пентаклей: нужда. Шестёрка Пентаклей: помощь и взаимная выручка. Звезда: надежда. Гость ищет поддержку в трудный момент.'},
+{who:'Женщина смотрит на закат и держит письмо без обратного адреса.',c:['Паж Кубков','Верховная Жрица','Королева Кубков'],q:['Кто мог прислать мне загадочное письмо и что оно значит?','Когда я куплю дом?','Как сдать экзамен?','Какую музыку послушать?'],why:'Паж Кубков: нежное послание. Верховная Жрица: тайна и скрытое знание. Королева Кубков: глубокие чувства и интуиция. Гостья спрашивает о загадочном письме.'},
+{who:'Мужчина сжимает в руках руль и говорит, что хочет резко сменить профессию.',c:['Рыцарь Жезлов','Колесница','Колесо Фортуны'],q:['Стоит ли мне рискнуть и резко поменять профессию?','Как забыть неудачную поездку?','Что приготовить из кабачков?','Кто победит в матче?'],why:'Рыцарь Жезлов: порыв и смелость. Колесница: победа через волю. Колесо Фортуны: перемены. Гость решается на крутой поворот в жизни.'},
+{who:'Бывшая судья не может решить, как рассудить спор двух внуков.',c:['Справедливость','Король Мечей','Умеренность'],q:['Как справедливо рассудить спор между двумя близкими людьми?','Куда сходить на выходных?','Как поправить здоровье?','Какой цвет выбрать для обоев?'],why:'Справедливость: честность. Король Мечей: логика и авторитет разума. Умеренность: золотая середина. Гостья хочет рассудить спор честно.'}
+];
+var Det={
+ start:function(){this.n=shuf(CASES.map(function(_,i){return i})).slice(0,5);this.i=0;this.s=0;this.ask()},
+ idx:function(nm){for(var k=0;k<D.length;k++)if(D[k][1]==nm)return k;return 0},
+ ask:function(){
+  var g=this;
+  if(g.i>=g.n.length)return g.end();
+  var c=CASES[g.n[g.i]],P=['Прошлое','Настоящее','Будущее'];
+  var cards=c.c.map(function(nm,k){var j=g.idx(nm);return '<div><div class="pos">'+P[k]+'</div>'+card(D[j],'button','data-j="'+j+'" aria-label="'+nm+'"','')+'</div>'}).join('');
+  var o=shuf(c.q);
+  app.innerHTML=top('Дело '+(g.i+1)+' из '+g.n.length+' · раскрыто '+g.s)+'<p class="story">'+c.who+'</p><div class="trio" id="tr">'+cards+'</div><p class="hintbox" id="hb">Коснитесь карты, чтобы вспомнить её значение.</p><p class="lead">Какой вопрос задал гость?</p><div class="opts" id="o">'+o.map(function(q){return '<button data-q="'+(q==c.q[0]?1:0)+'">'+q+'</button>'}).join('')+'</div><div id="nx"></div>';
+  wireHome();
+  app.querySelectorAll('#tr .card').forEach(function(el,k){later(el,300+k*450)});
+  document.getElementById('tr').onclick=function(e){var b=e.target.closest('.card[data-j]');if(!b)return;var d=D[+b.dataset.j];document.getElementById('hb').textContent=d[1]+': '+d[3]};
+  var done=false;
+  document.getElementById('o').onclick=function(e){
+   var b=e.target.closest('button[data-q]');if(!b||done)return;done=true;
+   var ok=b.dataset.q=='1';if(ok)g.s++;
+   b.classList.add(ok?'ok':'bad');
+   if(!ok)document.querySelector('#o button[data-q="1"]').classList.add('ok');
+   app.querySelector('.stat').textContent='Дело '+(g.i+1)+' из '+g.n.length+' · раскрыто '+g.s;
+   document.getElementById('nx').innerHTML='<p class="why">'+c.why+'</p><button class="go" id="nxt">'+(g.i+1<g.n.length?'Следующее дело':'Показать итог')+'</button>';
+   document.getElementById('nxt').onclick=function(){g.i++;g.ask()};
+  };
+ },
+ end:function(){
+  var g=this,s=g.s,t=g.n.length;
+  var r=s==t?'Мастер-детектив: вы читаете карты как открытую книгу.':s>=3?'Опытный сыщик: большинство дел раскрыто.':'Стажёр: ещё немного практики, и дела пойдут лучше.';
+  app.innerHTML=top()+'<p class="big-score">'+s+' из '+t+'</p><p class="lead">'+r+'</p><p class="sub center">'+(recSet('det',s)?'Новый рекорд!':'Рекорд: '+recGet('det')+' из '+t)+'</p><button class="go" id="again">Новые дела</button><button class="go ghost" id="menu3">В меню</button>';
+  wireHome();
+  document.getElementById('again').onclick=function(){g.start()};
+  document.getElementById('menu3').onclick=menu;
+ }};
+var G2={start:function(){this.q=dids().slice(0,10);this.i=0;this.s=0;this.ask()},
+ ask:function(){
+  var g=this;
+  if(g.i>=g.q.length)return g.end();
+  var id=g.q[g.i],d=D[id];
+  var o=shuf([id].concat(dids().filter(function(x){return x!=id}).slice(0,3)));
+  app.innerHTML=top('Вопрос '+(g.i+1)+' из '+g.q.length+' · верно '+g.s)+'<div class="table">'+card(d,"div","","big")+'</div>'
+   +'<p class="lead">Что означает эта карта?</p><div class="opts" id="o">'
+   +o.map(function(x){return '<button data-id="'+x+'">'+D[x][3]+'</button>'}).join("")+'</div><div id="nx"></div>';
+  wireHome();later(app.querySelector(".card"));
+  var done=false;
+  document.getElementById("o").onclick=function(e){
+   var b=e.target.closest("button[data-id]");if(!b||done)return;done=true;
+   var ok=+b.dataset.id==id;if(ok)g.s++;
+   b.classList.add(ok?"ok":"bad");
+   if(!ok)document.querySelector('#o button[data-id="'+id+'"]').classList.add("ok");
+   app.querySelector(".stat").textContent='Вопрос '+(g.i+1)+' из '+g.q.length+' · верно '+g.s;
+   document.getElementById("nx").innerHTML='<button class="go" id="nxt">'+(g.i+1<g.q.length?"Дальше":"Показать итог")+'</button>';
+   document.getElementById("nxt").onclick=function(){g.i++;g.ask()};
+  };
+ },
+ end:function(){
+  var s=this.s,t=this.q.length,w=s==t?"Вы читаете карты как открытую книгу.":s>=t*0.6?"Хороший результат: символы вам знакомы.":"Колода ещё хранит секреты. Попробуйте снова.";
+  app.innerHTML=top()+'<p class="big-score">'+s+' из '+t+'</p><p class="lead">'+w+'</p><p class="sub center">'+(recSet('g2',s)?'Новый рекорд!':'Рекорд: '+recGet('g2')+' из '+t)+'</p>'
+   +'<button class="go" id="again">Сыграть ещё</button><button class="go ghost" id="menu2">В меню</button>';
+  wireHome();
+  document.getElementById("again").onclick=function(){G2.start()};
+  document.getElementById("menu2").onclick=menu;
+ }};
+intro();
+})();
+</script>
+</body>
+</html>
